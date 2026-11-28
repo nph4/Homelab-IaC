@@ -457,3 +457,13 @@ Commit `0e9c8ba`. The first app in step 4. The full record is in BookStack (*Pro
 - **Existing accounts:** BookStack refuses an OIDC login whose email already belongs to a user with a different external ID. BookStack matches on `OIDC_EXTERNAL_ID_CLAIM=preferred_username`, so user 1 got External Authentication ID `nelson` (`PUT /api/users/1`) before the deploy. The first login linked to it with no duplicate.
 - **`AUTH_METHOD=oidc` turns off BookStack's password form.** API tokens keep working. Break-glass: `AUTH_METHOD: standard` and redeploy.
 - The client secret was generated on the host straight into the secret files and `bookstack/.env`, never printed: run `authelia crypto hash generate pbkdf2 --random` in a throwaway container and split its `Random Password:`/`Digest:` lines into the files with `sed`. The remote login shell on nelson-nuc doesn't word-split an unquoted `$var` (`docker: invalid reference format`), so a multi-argument `docker run` goes in a script run with `ssh ... bash -s < script`.
+
+## SSO step 4: Komodo on OIDC through Authelia (2026-11-28)
+
+Commit `0573c4f` (Authelia client `komodo` and policy `admins_two_factor`), plus Komodo's `compose.env` on nelson-nuc, which is outside Git. The full record is in BookStack (*Komodo (app config)* and the SSO project's progress log).
+- **Admins only, TOTP from every network** (the user's call), as for ansible-terminal: Komodo deploys anything and has terminals on every host. The local `admin` login and the API keys stay as break-glass.
+- **`KOMODO_HOST` is now `https://komodo.local.nelsonhickman.com`** (was `http://192.168.88.101:9120`), because Komodo builds the OIDC callback from it. Periphery agents don't use it; all three servers stayed `Ok`.
+- **`KOMODO_DISABLE_USER_REGISTRATION=true` also blocks OIDC sign-ups.** `KOMODO_DISABLE_OIDC_USER_REGISTRATION=false` overrides it for OIDC only. New users still start disabled (`KOMODO_ENABLE_NEW_USERS=false`).
+- **Komodo can't link an OIDC login to a local user.** The first login created a new disabled user `nelson`, which was then enabled and made admin through the API (`UpdateUserBasePermissions`, `UpdateUserAdmin`).
+- **Recreate Core alone** after a `compose.env` change (`docker compose up -d --no-deps core`): Periphery reads the same env file.
+- "Deploy Changed Stacks" ran at 10:15:00 while the push was still finishing and deployed the new commit anyway. Check the live config (`docker exec authelia grep ...`) rather than waiting for the next 5-minute run.
