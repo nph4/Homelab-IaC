@@ -449,3 +449,11 @@ Commits `a98ce3c` and `14eae0c`, done remotely over the tailnet (SSH and Komodo'
 - **Traefik dashboard:** `traefik-secure` moved to `authelia@docker`. The recreate at 10:40:14 PST gave no `ERR` lines and the same status codes on all 30 routed hosts. `/` is an open `301`, so checks use `/dashboard/`.
 - **Break-glass:** `traefik-auth@file` and `dashboard_htpasswd.txt` are kept. If Authelia is down, switch either router's middleware back to it.
 - My first wait loop for the Komodo deploy never fired: zsh rejects `\>` inside `[ ]`. Match on a label value with `case` instead.
+
+## SSO step 4: BookStack on OIDC through Authelia (2026-11-28)
+
+Commit `0e9c8ba`. The first app in step 4. The full record is in BookStack (*Projects → SSO: Authelia + LLDAP*, progress log).
+- **Authelia client `bookstack`** on the `homelab` policy, like Immich, with two differences from Authelia's BookStack guide (tested on 4.39.28): userinfo and access tokens are unsigned (`none`), since BookStack reads userinfo as plain JSON, and auth is `client_secret_basic`. BookStack doesn't URL-encode the client credentials, so generate the secret with `--random.charset rfc3986`.
+- **Existing accounts:** BookStack refuses an OIDC login whose email already belongs to a user with a different external ID. BookStack matches on `OIDC_EXTERNAL_ID_CLAIM=preferred_username`, so user 1 got External Authentication ID `nelson` (`PUT /api/users/1`) before the deploy. The first login linked to it with no duplicate.
+- **`AUTH_METHOD=oidc` turns off BookStack's password form.** API tokens keep working. Break-glass: `AUTH_METHOD: standard` and redeploy.
+- The client secret was generated on the host straight into the secret files and `bookstack/.env`, never printed: run `authelia crypto hash generate pbkdf2 --random` in a throwaway container and split its `Random Password:`/`Digest:` lines into the files with `sed`. The remote login shell on nelson-nuc doesn't word-split an unquoted `$var` (`docker: invalid reference format`), so a multi-argument `docker run` goes in a script run with `ssh ... bash -s < script`.
