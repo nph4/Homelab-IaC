@@ -475,3 +475,11 @@ Commit `2fbc729` (Authelia client `proxmox`), plus realm `authelia` on quarks (P
 - **Redirect URI is the bare origin** (`https://proxmox.local.nelsonhickman.com`, registered with and without a trailing `/`): Proxmox sends the page's origin, with no callback path.
 - **Users are created by hand** (`--autocreate 0`, no group sync): `nelson@authelia`, Administrator on `/`. `--username-claim username` maps to `preferred_username`. It worked on the first try, so Proxmox reads it from userinfo; no `claims_policy` was needed.
 - Proxmox is reached as `root@192.168.88.10`; `quarks.lan` doesn't resolve from the workstations. The client secret was piped between the two SSH sessions rather than printed.
+
+## SSO step 4: Paperless on OIDC through Authelia (2026-11-28)
+
+Commits `42a4e32` (client `paperless`, allauth OIDC, signups off) and `2cf1cda` (password form hidden). The full record is in BookStack (SSO project progress log, *App settings that live in the app*).
+- **The provider JSON holds the client secret, so it's a Docker secret:** `PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE`. The image's `init-env-file` converts any `PAPERLESS_*_FILE` variable. The file lives in `/home/quark/containers/paperless/`, because `/opt/stacks/paperless-ngx/secrets` is root-only and quark has no passwordless sudo. That file isn't in quark-vm's `secrets_backup_paths` yet.
+- **Link accounts explicitly, not by email:** `admin` and `Nelson` share an email. `Nelson` was connected from Profile → Connect while logged in with the password. `PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=false`, so SSO can't create accounts.
+- **`PAPERLESS_DISABLE_REGULAR_LOGIN=true` hides only the UI's password form.** `/admin/login/` (break-glass for `admin`) and `/api/token/` (mobile apps) still take passwords. Enable it only after the account is linked: linking needs a logged-in session.
+- A Paperless `manage.py shell` via `docker exec` fails DB auth unless `PAPERLESS_DBPASS` is exported from `/run/secrets/pg_password` first: `docker exec` skips the image's `_FILE` init.
