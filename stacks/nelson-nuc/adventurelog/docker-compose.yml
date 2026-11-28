@@ -27,7 +27,8 @@ services:
       POSTGRES_USER: adventure
       PORT: "3000"
       # SSO only: the login page shows just Authelia (allauth SocialApp "authelia", configured in the DB).
-      # Users are linked by email; SSO never creates accounts. Break-glass: the "admin" superuser at /admin.
+      # Users are linked by email; SSO never creates accounts. This also blocks password logins at /admin.
+      # Break-glass if Authelia is down: remove this line and redeploy, or `docker exec adventurelog python3 manage.py ...`.
       FORCE_SOCIALACCOUNT_LOGIN: "true"
 
     healthcheck:
