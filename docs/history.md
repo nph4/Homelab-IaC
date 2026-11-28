@@ -493,3 +493,11 @@ Commits `f19357d` (client `mealie`, OIDC on, open signup off) and `9244f69` (pas
 - **`ALLOW_SIGNUP` was `true` on a public site**, so anyone could register. Now off.
 - **`ALLOW_PASSWORD_LOGIN=false` hides the form, but `/api/auth/token` still takes passwords, and invite links stop working.** New users are created by an admin, with the same email as in LLDAP.
 - **Retiring a user without deleting them** (Victoria, no longer using Mealie): the password was replaced with a random bcrypt hash, using Mealie's own `BcryptHasher` in a throwaway container on the stopped app's volume, after a cold copy of `mealie.db`. A throwaway container has no `TZ`, so the backup's name has a UTC timestamp.
+
+## SSO step 4: AdventureLog on OIDC through Authelia, SSO only (2026-11-28)
+
+Commits `8a1cda0` (client `adventurelog`), `cfb3ef4` (`FORCE_SOCIALACCOUNT_LOGIN`) and `ce7679f` (comment fix). The full record is in BookStack (SSO project progress log, *App settings that live in the app*).
+- **The OIDC provider lives in AdventureLog's database** (an allauth SocialApp, created with `manage.py shell` after a `pg_dump`), not in the compose file.
+- **No PKCE:** allauth 0.63.3 only enables it through `SOCIALACCOUNT_PROVIDERS`, which AdventureLog doesn't expose, so the Authelia client has `require_pkce: false`.
+- **Accounts link by email automatically.** `nelson`'s AdventureLog email was a different address from LLDAP's and was changed to `me@nelsonhickman.com` first.
+- **`FORCE_SOCIALACCOUNT_LOGIN=true` blocks every password login, `/admin` included** (AdventureLog's single auth backend). Unlike Paperless and Mealie, there's no password break-glass while it's on: remove the line and redeploy, or use `manage.py` via `docker exec`. Read the app's auth backend before promising an `/admin` break-glass.
