@@ -199,6 +199,33 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
+      - client_id: proxmox
+        client_name: Proxmox
+        # pbkdf2 digest; Proxmox's realm "authelia" holds the plaintext (also in secrets/proxmox_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_proxmox_client_secret_digest" }}'
+        public: false
+        # Root over the hypervisor: admins only, TOTP from every network
+        authorization_policy: admins_two_factor
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        # Proxmox sends the page's origin, with no path
+        redirect_uris:
+          - https://proxmox.local.nelsonhickman.com
+          - https://proxmox.local.nelsonhickman.com/
+        scopes:
+          - openid
+          - profile
+          - email
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        # As in Authelia's Proxmox guide
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: client_secret_basic
 
 session:
   name: authelia_session
