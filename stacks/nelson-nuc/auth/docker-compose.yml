@@ -71,6 +71,7 @@ services:
       - authelia_oidc_jwks_rsa
       - authelia_oidc_immich_client_secret_digest
       - authelia_oidc_bookstack_client_secret_digest
+      - authelia_oidc_komodo_client_secret_digest
     environment:
       TZ: America/Los_Angeles
       X_AUTHELIA_CONFIG: /etc/authelia/configuration.yml
@@ -124,6 +125,8 @@ secrets:
     file: /home/nelson/containers/auth/secrets/authelia_oidc_immich_client_secret_digest
   authelia_oidc_bookstack_client_secret_digest:
     file: /home/nelson/containers/auth/secrets/authelia_oidc_bookstack_client_secret_digest
+  authelia_oidc_komodo_client_secret_digest:
+    file: /home/nelson/containers/auth/secrets/authelia_oidc_komodo_client_secret_digest
 
 volumes:
   lldap-data:

@@ -118,6 +118,13 @@ identity_providers:
             subject:
               - group:admins
               - group:users
+      # Komodo deploys to and opens terminals on every host: admins only, TOTP from every network (like ansible-terminal)
+      admins_two_factor:
+        default_policy: deny
+        rules:
+          - policy: two_factor
+            subject:
+              - group:admins
     clients:
       - client_id: immich
         client_name: Immich
@@ -167,6 +174,30 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         # BookStack sends credentials with HTTP Basic, without URL-encoding them; the secret is RFC 3986 unreserved only
+        token_endpoint_auth_method: client_secret_basic
+      - client_id: komodo
+        client_name: Komodo
+        # pbkdf2 digest; Komodo holds the plaintext (also in secrets/komodo_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_komodo_client_secret_digest" }}'
+        public: false
+        authorization_policy: admins_two_factor
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - https://komodo.local.nelsonhickman.com/auth/oidc/callback
+        scopes:
+          - openid
+          - profile
+          - email
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        # As in Authelia's Komodo guide
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
 
 session:
