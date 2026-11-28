@@ -26,6 +26,9 @@ services:
       POSTGRES_DB: database
       POSTGRES_USER: adventure
       PORT: "3000"
+      # SSO only: the login page shows just Authelia (allauth SocialApp "authelia", configured in the DB).
+      # Users are linked by email; SSO never creates accounts. Break-glass: the "admin" superuser at /admin.
+      FORCE_SOCIALACCOUNT_LOGIN: "true"
 
     healthcheck:
       test:
