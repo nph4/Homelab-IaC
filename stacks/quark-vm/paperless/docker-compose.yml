@@ -60,6 +60,8 @@ services:
       PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
       PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE: /run/secrets/paperless_socialaccount_providers
       PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
+      # Hides the password form. API logins (mobile apps) and /admin still accept local passwords (break-glass for admin).
+      PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
     secrets:
       - pg_password
       - paperless_secret_key
