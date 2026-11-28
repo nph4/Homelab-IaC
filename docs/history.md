@@ -467,3 +467,11 @@ Commit `0573c4f` (Authelia client `komodo` and policy `admins_two_factor`), plus
 - **Komodo can't link an OIDC login to a local user.** The first login created a new disabled user `nelson`, which was then enabled and made admin through the API (`UpdateUserBasePermissions`, `UpdateUserAdmin`).
 - **Recreate Core alone** after a `compose.env` change (`docker compose up -d --no-deps core`): Periphery reads the same env file.
 - "Deploy Changed Stacks" ran at 10:15:00 while the push was still finishing and deployed the new commit anyway. Check the live config (`docker exec authelia grep ...`) rather than waiting for the next 5-minute run.
+
+## SSO step 4: Proxmox on OIDC through Authelia (2026-11-28)
+
+Commit `2fbc729` (Authelia client `proxmox`), plus realm `authelia` on quarks (PVE 8.4.12), which is outside Git. The full record is in BookStack (SSO project progress log, *Network and hardware*).
+- **Admins only, TOTP from every network** (policy `admins_two_factor`, as for Komodo). `root@pam` is the break-glass login, and `pam` stays the default realm.
+- **Redirect URI is the bare origin** (`https://proxmox.local.nelsonhickman.com`, registered with and without a trailing `/`): Proxmox sends the page's origin, with no callback path.
+- **Users are created by hand** (`--autocreate 0`, no group sync): `nelson@authelia`, Administrator on `/`. `--username-claim username` maps to `preferred_username`. It worked on the first try, so Proxmox reads it from userinfo; no `claims_policy` was needed.
+- Proxmox is reached as `root@192.168.88.10`; `quarks.lan` doesn't resolve from the workstations. The client secret was piped between the two SSH sessions rather than printed.
