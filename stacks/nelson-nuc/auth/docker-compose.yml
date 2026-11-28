@@ -75,6 +75,7 @@ services:
       - authelia_oidc_proxmox_client_secret_digest
       - authelia_oidc_paperless_client_secret_digest
       - authelia_oidc_mealie_client_secret_digest
+      - authelia_oidc_adventurelog_client_secret_digest
     environment:
       TZ: America/Los_Angeles
       X_AUTHELIA_CONFIG: /etc/authelia/configuration.yml
@@ -136,6 +137,8 @@ secrets:
     file: /home/nelson/containers/auth/secrets/authelia_oidc_paperless_client_secret_digest
   authelia_oidc_mealie_client_secret_digest:
     file: /home/nelson/containers/auth/secrets/authelia_oidc_mealie_client_secret_digest
+  authelia_oidc_adventurelog_client_secret_digest:
+    file: /home/nelson/containers/auth/secrets/authelia_oidc_adventurelog_client_secret_digest
 
 volumes:
   lldap-data:

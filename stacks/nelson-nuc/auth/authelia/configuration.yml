@@ -276,6 +276,30 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
+      - client_id: adventurelog
+        client_name: AdventureLog
+        # pbkdf2 digest; AdventureLog holds the plaintext in its DB (allauth SocialApp "authelia"; also in secrets/adventurelog_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_adventurelog_client_secret_digest" }}'
+        public: false
+        authorization_policy: homelab
+        consent_mode: implicit
+        # allauth 0.63 only enables PKCE through SOCIALACCOUNT_PROVIDERS, which AdventureLog doesn't expose.
+        # Confidential client, so the secret still protects the token exchange.
+        require_pkce: false
+        redirect_uris:
+          - https://adventurelog.nelsonhickman.com/accounts/oidc/authelia/login/callback/
+        scopes:
+          - openid
+          - profile
+          - email
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: client_secret_basic
 
 session:
   name: authelia_session
