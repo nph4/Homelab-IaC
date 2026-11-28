@@ -33,6 +33,9 @@ services:
       OIDC_USER_GROUP: users
       OIDC_ADMIN_GROUP: admins
       OIDC_PROVIDER_NAME: Authelia
+      # Hides the password form (SSO only in the UI). /api/auth/token still takes passwords (break-glass).
+      # Side effect: invite links stop working; an admin creates new users by hand, and SSO links them by email.
+      ALLOW_PASSWORD_LOGIN: "false"
 
     deploy:
       resources:
