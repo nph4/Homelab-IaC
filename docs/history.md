@@ -483,3 +483,13 @@ Commits `42a4e32` (client `paperless`, allauth OIDC, signups off) and `2cf1cda` 
 - **Link accounts explicitly, not by email:** `admin` and `Nelson` share an email. `Nelson` was connected from Profile → Connect while logged in with the password. `PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=false`, so SSO can't create accounts.
 - **`PAPERLESS_DISABLE_REGULAR_LOGIN=true` hides only the UI's password form.** `/admin/login/` (break-glass for `admin`) and `/api/token/` (mobile apps) still take passwords. Enable it only after the account is linked: linking needs a logged-in session.
 - A Paperless `manage.py shell` via `docker exec` fails DB auth unless `PAPERLESS_DBPASS` is exported from `/run/secrets/pg_password` first: `docker exec` skips the image's `_FILE` init.
+
+## SSO step 4: Mealie on OIDC through Authelia, SSO only (2026-11-28)
+
+Commits `f19357d` (client `mealie`, OIDC on, open signup off) and `9244f69` (password form hidden). The first public app. The full record is in BookStack (SSO project progress log, *App settings that live in the app*).
+- **Mealie builds the OIDC callback from `BASE_URL`** (`https://mealie.nelsonhickman.com/login`), so one redirect URI covers both hostnames. A login started on `mealie.local…` ends on the public name.
+- **Accounts link by email** (`OIDC_USER_CLAIM` default), with `OIDC_SIGNUP_ENABLED=false`. With `OIDC_ADMIN_GROUP=admins`, admin is re-synced from LLDAP at every login.
+- **`ERROR [OIDC] Required claims not present` on every login is harmless:** the ID token lacks email/name/groups (Authelia 4.39 default), and Mealie falls back to userinfo.
+- **`ALLOW_SIGNUP` was `true` on a public site**, so anyone could register. Now off.
+- **`ALLOW_PASSWORD_LOGIN=false` hides the form, but `/api/auth/token` still takes passwords, and invite links stop working.** New users are created by an admin, with the same email as in LLDAP.
+- **Retiring a user without deleting them** (Victoria, no longer using Mealie): the password was replaced with a random bcrypt hash, using Mealie's own `BcryptHasher` in a throwaway container on the stopped app's volume, after a cold copy of `mealie.db`. A throwaway container has no `TZ`, so the backup's name has a UTC timestamp.
