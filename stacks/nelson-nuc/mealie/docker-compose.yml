@@ -16,13 +16,23 @@ services:
       - /home/nelson/containers/mealie/.env
 
     environment:
-      ALLOW_SIGNUP: "true"
+      # Invite only (admin invite links); was open to anyone until 2026-11-28
+      ALLOW_SIGNUP: "false"
       PUID: "1000"
       PGID: "1000"
       TZ: "America/Los_Angeles"
       MAX_WORKERS: "1"
       WEB_CONCURRENCY: "1"
       BASE_URL: "https://mealie.nelsonhickman.com"
+      # SSO through Authelia (client "mealie"); OIDC_CLIENT_SECRET is in the .env. Existing users are matched by
+      # email and keep their password; SSO never creates accounts. Admin is re-synced from LLDAP "admins" at each login.
+      OIDC_AUTH_ENABLED: "true"
+      OIDC_SIGNUP_ENABLED: "false"
+      OIDC_CONFIGURATION_URL: https://auth.nelsonhickman.com/.well-known/openid-configuration
+      OIDC_CLIENT_ID: mealie
+      OIDC_USER_GROUP: users
+      OIDC_ADMIN_GROUP: admins
+      OIDC_PROVIDER_NAME: Authelia
 
     deploy:
       resources:
