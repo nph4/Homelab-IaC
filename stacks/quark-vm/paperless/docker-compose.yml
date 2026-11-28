@@ -53,9 +53,17 @@ services:
 
       USERMAP_UID: "1000"
       USERMAP_GID: "1000"
+
+      # SSO through Authelia (client "paperless"). The provider JSON holds the client secret, so it comes from
+      # a host file; the image turns any PAPERLESS_*_FILE into the variable. Accounts are linked from the
+      # profile page (Connect); SSO never creates accounts.
+      PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE: /run/secrets/paperless_socialaccount_providers
+      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
     secrets:
       - pg_password
       - paperless_secret_key
+      - paperless_socialaccount_providers
     volumes:
       - /srv/paperless/data:/usr/src/paperless/data
       - /srv/paperless/media:/usr/src/paperless/media
@@ -67,3 +75,6 @@ secrets:
     file: /opt/stacks/paperless-ngx/secrets/pg_password
   paperless_secret_key:
     file: /opt/stacks/paperless-ngx/secrets/paperless_secret_key
+  # {"openid_connect":{...,"APPS":[{"provider_id":"authelia","client_id":"paperless","secret":"<plaintext>",...}]}}
+  paperless_socialaccount_providers:
+    file: /home/quark/containers/paperless/socialaccount_providers.json

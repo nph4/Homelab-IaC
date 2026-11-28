@@ -226,6 +226,30 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
+      - client_id: paperless
+        client_name: Paperless
+        # pbkdf2 digest; Paperless holds the plaintext in its provider JSON on quark-vm (also in secrets/paperless_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_paperless_client_secret_digest" }}'
+        public: false
+        authorization_policy: homelab
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - https://paperless.local.nelsonhickman.com/accounts/oidc/authelia/login/callback/
+        scopes:
+          - openid
+          - profile
+          - email
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        # As in Authelia's Paperless guide
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: client_secret_basic
 
 session:
   name: authelia_session
