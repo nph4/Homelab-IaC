@@ -98,5 +98,6 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 
 ## Long-Term TODO
 - Implement an authentication suite (in progress: Authelia + LLDAP, see the SSO bullet above)
+- Split public facing services into a seperate docker network (currrently all on the same one)
 - Set-up log shipping for items not in docker
 - Setup full-blown Gitops, CI/CD pipeline
