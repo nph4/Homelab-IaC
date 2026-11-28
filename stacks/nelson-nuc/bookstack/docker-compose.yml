@@ -49,6 +49,18 @@ services:
       DB_PORT: "3306"
       DB_DATABASE: bookstack
       DB_USERNAME: bookstack
+      # SSO through Authelia (client "bookstack"); OIDC_CLIENT_SECRET is in the .env.
+      # Turns off the password form. Break-glass: AUTH_METHOD: standard and redeploy.
+      AUTH_METHOD: oidc
+      AUTH_AUTO_INITIATE: "false"
+      OIDC_NAME: Authelia
+      OIDC_DISPLAY_NAME_CLAIMS: name
+      OIDC_CLIENT_ID: bookstack
+      OIDC_ISSUER: https://auth.nelsonhickman.com
+      OIDC_ISSUER_DISCOVER: "true"
+      # LLDAP username; existing users are linked by setting their External Authentication ID to it
+      OIDC_EXTERNAL_ID_CLAIM: preferred_username
+      OIDC_END_SESSION_ENDPOINT: "false"
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"

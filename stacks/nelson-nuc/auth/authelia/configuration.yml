@@ -143,6 +143,31 @@ identity_providers:
         id_token_signed_response_alg: RS256
         userinfo_signed_response_alg: RS256
         token_endpoint_auth_method: client_secret_post
+      - client_id: bookstack
+        client_name: BookStack
+        # pbkdf2 digest; BookStack holds the plaintext (also in secrets/bookstack_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_bookstack_client_secret_digest" }}'
+        public: false
+        authorization_policy: homelab
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - https://docs.local.nelsonhickman.com/oidc/callback
+        scopes:
+          - openid
+          - profile
+          - email
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        # BookStack reads userinfo as plain JSON (Authelia's BookStack guide, tested on 4.39.28)
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        # BookStack sends credentials with HTTP Basic, without URL-encoding them; the secret is RFC 3986 unreserved only
+        token_endpoint_auth_method: client_secret_basic
 
 session:
   name: authelia_session
