@@ -187,6 +187,15 @@ sections:
     target: newtab
     statusCheck: true
     id: 22_600_immich
+  - title: Audiobookshelf
+    description: Audiobook server, library on the NAS
+    icon: hl-audiobookshelf
+    url: https://audiobooks.local.nelsonhickman.com/
+    target: newtab
+    statusCheck: true
+    # OIDC login inside the app (no forward-auth), so /healthcheck answers 200 without credentials
+    statusCheckUrl: https://audiobooks.local.nelsonhickman.com/healthcheck
+    id: 23_600_audiobookshelf
 - name: Physical Devices
   icon: mdi-NetworkOutline
   displayData:
