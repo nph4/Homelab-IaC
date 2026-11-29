@@ -300,6 +300,33 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
+      - client_id: audiobookshelf
+        client_name: Audiobookshelf
+        # pbkdf2 digest; Audiobookshelf holds the plaintext in its DB (Settings > Authentication; also in secrets/audiobookshelf_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_audiobookshelf_client_secret_digest" }}'
+        public: false
+        authorization_policy: homelab
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        # The app's own redirects; the iOS app (soundleaf://oauth) is allowed in Audiobookshelf's
+        # "Allowed Mobile Redirect URIs" and reaches Authelia through mobile-redirect.
+        redirect_uris:
+          - https://audiobooks.local.nelsonhickman.com/auth/openid/callback
+          - https://audiobooks.local.nelsonhickman.com/auth/openid/mobile-redirect
+        scopes:
+          - openid
+          - profile
+          - email
+          - groups
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: client_secret_basic
 
 session:
   name: authelia_session
