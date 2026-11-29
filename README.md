@@ -55,6 +55,7 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 | `adventurelog` | Travel / trip logging |
 | `reactive-resume` | Resume builder |
 | `calibre-web` | Ebook library / reader |
+| `audiobookshelf` | Audiobook server (`audiobooks.local.nelsonhickman.com`), library on the NAS at `/mnt/nas/media/music/Audio-Books`. Logs in through Authelia OIDC (SSO only); iOS client SoundLeaf |
 | `it-tools` | Self-hosted collection of developer utilities |
 | `vert` | File format converter |
 | `ansible` | Persistent Ansible control container with a browser-based terminal (`ttyd`) into it |
