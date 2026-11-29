@@ -309,11 +309,12 @@ identity_providers:
         consent_mode: implicit
         require_pkce: true
         pkce_challenge_method: S256
-        # The app's own redirects; the iOS app (soundleaf://oauth) is allowed in Audiobookshelf's
-        # "Allowed Mobile Redirect URIs" and reaches Authelia through mobile-redirect.
+        # Audiobookshelf serves from the base path /audiobookshelf, so its redirects carry it. The iOS
+        # app (soundleaf://oauth) is allowed in Audiobookshelf's "Allowed Mobile Redirect URIs" and
+        # reaches Authelia through mobile-redirect.
         redirect_uris:
-          - https://audiobooks.local.nelsonhickman.com/auth/openid/callback
-          - https://audiobooks.local.nelsonhickman.com/auth/openid/mobile-redirect
+          - https://audiobooks.local.nelsonhickman.com/audiobookshelf/auth/openid/callback
+          - https://audiobooks.local.nelsonhickman.com/audiobookshelf/auth/openid/mobile-redirect
         scopes:
           - openid
           - profile
