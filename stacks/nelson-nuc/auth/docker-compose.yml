@@ -77,6 +77,7 @@ services:
       - authelia_oidc_mealie_client_secret_digest
       - authelia_oidc_adventurelog_client_secret_digest
       - authelia_oidc_audiobookshelf_client_secret_digest
+      - authelia_oidc_nextcloud_client_secret_digest
     environment:
       TZ: America/Los_Angeles
       X_AUTHELIA_CONFIG: /etc/authelia/configuration.yml
@@ -142,6 +143,8 @@ secrets:
     file: /home/nelson/containers/auth/secrets/authelia_oidc_adventurelog_client_secret_digest
   authelia_oidc_audiobookshelf_client_secret_digest:
     file: /home/nelson/containers/auth/secrets/authelia_oidc_audiobookshelf_client_secret_digest
+  authelia_oidc_nextcloud_client_secret_digest:
+    file: /home/nelson/containers/auth/secrets/authelia_oidc_nextcloud_client_secret_digest
 
 volumes:
   lldap-data:

@@ -328,6 +328,33 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
+      - client_id: nextcloud
+        client_name: Nextcloud
+        # pbkdf2 digest; Nextcloud's user_oidc provider "Authelia" holds the plaintext in its DB (also in secrets/nextcloud_oidc_client_secret)
+        client_secret: '{{ secret "/run/secrets/authelia_oidc_nextcloud_client_secret_digest" }}'
+        public: false
+        authorization_policy: homelab
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        # user_oidc builds the callback with or without index.php depending on pretty URLs; Authelia needs an exact match
+        redirect_uris:
+          - https://nextcloud.nelsonhickman.com/apps/user_oidc/code
+          - https://nextcloud.nelsonhickman.com/index.php/apps/user_oidc/code
+        scopes:
+          - openid
+          - profile
+          - email
+          - groups
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+        id_token_signed_response_alg: RS256
+        # As in Authelia's Nextcloud (user_oidc) guide
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: client_secret_post
 
 session:
   name: authelia_session
