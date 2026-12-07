@@ -24,6 +24,8 @@ services:
       OIDC_SCOPES: openid profile email
       # Existing accounts link by email (nelson: me@nelsonhickman.com, matching LLDAP); other Authelia users get a new account
       OIDC_AUTO_CREATE_USER: "true"
+      # SSO only: the password form is hidden and POSTs to it are refused. Break-glass: remove and redeploy.
+      OIDC_DISABLE_PASSWORD_LOGIN: "true"
       # Authelia resolves to a private IP (192.168.88.101), which Wallos's SSRF guard blocks unless listed.
       # Overrides the admin page's webhook allowlist (empty).
       SSRF_ALLOWLIST: auth.nelsonhickman.com
