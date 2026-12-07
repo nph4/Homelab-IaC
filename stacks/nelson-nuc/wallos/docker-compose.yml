@@ -11,6 +11,27 @@ services:
 
     environment:
       TZ: "America/Los_Angeles"
+      # SSO through Authelia (client `wallos`); OIDC_CLIENT_SECRET comes from the env_file. Env values
+      # override the admin page's OIDC settings.
+      OIDC_ENABLED: "true"
+      OIDC_PROVIDER_NAME: Authelia
+      OIDC_CLIENT_ID: wallos
+      OIDC_AUTH_URL: https://auth.nelsonhickman.com/api/oidc/authorization
+      OIDC_TOKEN_URL: https://auth.nelsonhickman.com/api/oidc/token
+      OIDC_USERINFO_URL: https://auth.nelsonhickman.com/api/oidc/userinfo
+      OIDC_REDIRECT_URL: https://wallos.local.nelsonhickman.com/
+      OIDC_USER_IDENTIFIER: sub
+      OIDC_SCOPES: openid profile email
+      # Existing accounts link by email (nelson: me@nelsonhickman.com, matching LLDAP); other Authelia users get a new account
+      OIDC_AUTO_CREATE_USER: "true"
+      # Authelia resolves to a private IP (192.168.88.101), which Wallos's SSRF guard blocks unless listed.
+      # Overrides the admin page's webhook allowlist (empty).
+      SSRF_ALLOWLIST: auth.nelsonhickman.com
+
+    # Not OIDC_CLIENT_SECRET_FILE: a Compose secret keeps the host file's 600/nelson mode, which
+    # php-fpm (www-data) can't read
+    env_file:
+      - /home/nelson/containers/wallos/.env
 
     volumes:
       # Persistent app database
