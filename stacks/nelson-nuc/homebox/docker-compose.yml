@@ -26,6 +26,8 @@ services:
       - HBOX_OIDC_SCOPE=openid profile email
       - HBOX_OIDC_VERIFY_EMAIL=true
       - HBOX_OIDC_BUTTON_TEXT=Sign in with Authelia
+      # SSO only: password logins (and the sign-up form) return 403. Break-glass: set to true and redeploy.
+      - HBOX_OPTIONS_ALLOW_LOCAL_LOGIN=false
 
     env_file:
       - /home/nelson/containers/homebox/.env

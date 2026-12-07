@@ -69,8 +69,8 @@ services:
       OAUTH_CLIENT_ID: reactive-resume
       OAUTH_DISCOVERY_URL: https://auth.nelsonhickman.com/.well-known/openid-configuration
       OAUTH_SCOPES: openid profile email
-
-      # Optional — set FLAG_DISABLE_SIGNUPS / FLAG_DISABLE_EMAIL_AUTH in the .env file to enable.
+      # SSO only: no email/password login or sign-up. Break-glass: remove and redeploy.
+      FLAG_DISABLE_EMAIL_AUTH: "true"
 
     labels:
       - "traefik.enable=true"
