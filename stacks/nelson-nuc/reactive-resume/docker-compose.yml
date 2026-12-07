@@ -61,6 +61,15 @@ services:
 
       PRINTER_ENDPOINT: ws://chrome:3000
 
+      # SSO through Authelia (client `reactive-resume`); OAUTH_CLIENT_SECRET comes from the .env file.
+      # Callback: ${APP_URL}/api/auth/oauth2/callback/custom. Existing accounts link by email (better-auth,
+      # email marked verified by RR's profile mapping); nelson's is me@nelsonhickman.com, matching LLDAP.
+      # Signups stay on so other Authelia users get an account; FLAG_DISABLE_SIGNUPS would block that too.
+      OAUTH_PROVIDER_NAME: Authelia
+      OAUTH_CLIENT_ID: reactive-resume
+      OAUTH_DISCOVERY_URL: https://auth.nelsonhickman.com/.well-known/openid-configuration
+      OAUTH_SCOPES: openid profile email
+
       # Optional — set FLAG_DISABLE_SIGNUPS / FLAG_DISABLE_EMAIL_AUTH in the .env file to enable.
 
     labels:

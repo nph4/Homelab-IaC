@@ -12,6 +12,23 @@ services:
       - HBOX_LOG_FORMAT=text
       - HBOX_WEB_MAX_FILE_UPLOAD=10
       - HBOX_OPTIONS_ALLOW_ANALYTICS=false
+      # Local sign-up form off. OIDC logins aren't gated by it: any Authelia user without a matching
+      # email gets a new account with its own empty "Home" group.
+      - HBOX_OPTIONS_ALLOW_REGISTRATION=false
+      # Behind Traefik: build the OIDC callback as https://<this host>
+      - HBOX_OPTIONS_TRUST_PROXY=true
+      - HBOX_OPTIONS_HOSTNAME=homebox.local.nelsonhickman.com
+      # SSO through Authelia (client `homebox`); HBOX_OIDC_CLIENT_SECRET comes from the env_file.
+      # Existing accounts link by email (nelson: me@nelsonhickman.com, matching LLDAP).
+      - HBOX_OIDC_ENABLED=true
+      - HBOX_OIDC_ISSUER_URL=https://auth.nelsonhickman.com
+      - HBOX_OIDC_CLIENT_ID=homebox
+      - HBOX_OIDC_SCOPE=openid profile email
+      - HBOX_OIDC_VERIFY_EMAIL=true
+      - HBOX_OIDC_BUTTON_TEXT=Sign in with Authelia
+
+    env_file:
+      - /home/nelson/containers/homebox/.env
 
     volumes:
       - homebox-data:/data/
