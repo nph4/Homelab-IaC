@@ -44,16 +44,16 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 | `traefik` | Reverse proxy / TLS termination for everything else |
 | `cloudflared` | Cloudflare Tunnel connector for internet-facing services |
 | `mealie` | Recipe manager & meal planner |
-| `nextcloud` | File sync / groupware |
+| `nextcloud` | File sync / groupware. OIDC through Authelia is prepared but paused until a user_oidc release can reach a provider on a private IP (`docs/history.md`, 2026-12-06) |
 | `home-assistant` | Home automation hub |
 | `unifi` | UniFi network controller |
 | `dashy` | Homepage / dashboard for all the above |
 | `uptime-kuma` | Uptime monitoring |
 | `dozzle` / `dozzle-agent` | Live Docker log viewer (agent also runs on quark-vm) |
-| `homebox` | Home inventory / asset tracker |
-| `wallos` | Subscription & recurring-expense tracker |
+| `homebox` | Home inventory / asset tracker. Logs in through Authelia OIDC (SSO only) |
+| `wallos` | Subscription & recurring-expense tracker. Logs in through Authelia OIDC (SSO only) |
 | `adventurelog` | Travel / trip logging |
-| `reactive-resume` | Resume builder |
+| `reactive-resume` | Resume builder. Logs in through Authelia OIDC (SSO only) |
 | `calibre-web` | Ebook library / reader |
 | `audiobookshelf` | Audiobook server (`audiobooks.local.nelsonhickman.com`), library on the NAS at `/mnt/nas/media/music/Audio-Books`. Logs in through Authelia OIDC (SSO only); iOS client SoundLeaf |
 | `it-tools` | Self-hosted collection of developer utilities |
@@ -61,7 +61,7 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 | `ansible` | Persistent Ansible control container with a browser-based terminal (`ttyd`) into it |
 | `days-since-incident` | Small custom-built "days since last incident" counter |
 | `bookstack` | Documentation wiki (`docs.local.nelsonhickman.com`), including what lives outside this repo |
-| `auth` | SSO: Authelia (login portal, forward-auth, OIDC provider for Immich) and LLDAP (user directory; LDAPS for Jellyfin through Traefik's `:636`) |
+| `auth` | SSO: Authelia (login portal, forward-auth, OIDC provider for Immich, BookStack, Komodo, Proxmox, Paperless, Mealie, AdventureLog, Audiobookshelf, Wallos, Homebox and Reactive Resume) and LLDAP (user directory; LDAPS for Jellyfin through Traefik's `:636`) |
 
 **quark-vm**
 
