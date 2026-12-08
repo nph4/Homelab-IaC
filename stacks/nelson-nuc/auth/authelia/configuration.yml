@@ -451,8 +451,13 @@ storage:
   local:
     path: /config/db.sqlite3
 
-# No SMTP yet: one-time codes for registering MFA devices and password resets are written here.
-# Read with: docker exec authelia cat /config/notification.txt
+# Cloudflare Email Service, sending domain notify.nelsonhickman.com (Email Routing + Email Sending on the subdomain).
+# Free plan: delivers only to verified destination addresses in the Cloudflare account, so every
+# user's LDAP email must be verified there, or their reset/MFA emails fail.
+# Password: AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE (compose). Implicit TLS only; Cloudflare has no 587/STARTTLS.
 notifier:
-  filesystem:
-    filename: /config/notification.txt
+  smtp:
+    address: submissions://smtp.mx.cloudflare.net:465
+    username: api_token
+    sender: "Authelia <authelia@notify.nelsonhickman.com>"
+    subject: "[Homelab] {title}"
