@@ -8,8 +8,11 @@ services:
 
     command: tunnel --no-autoupdate run
 
+    # Pinned: Authelia's `internal` network definition and any future
+    # trusted-proxy setting depend on public traffic arriving from this address.
     networks:
-      - proxy
+      proxy:
+        ipv4_address: 172.29.0.20
 
     env_file:
       - /home/nelson/containers/cloudflared/.env
