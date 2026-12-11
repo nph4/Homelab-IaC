@@ -558,3 +558,22 @@ The SSO page said step 3 was finished "including the Kuma monitors", but only it
 - **Ansible terminal:** no auth, Max. Redirects 0, accepted `300-399` (the agreed `302` fallback; the monitoring account gets `403` there, so Basic Auth must stay off).
 - **Kuma's UI defaults Max. Redirects to 10,** and the first pass kept it on all four. With 10, a broken credential follows the `302` to Authelia's login page and reads green. Check `maxredirects` after adding any forward-auth monitor.
 - Kuma itself (`kuma.local…`) has no monitor: it can't report its own outage.
+
+## Traefik v3.0.4 → v3.8.2 for post-quantum TLS (2026-12-11)
+
+Reason: the December 2026 reports of an AI-found weakness in a weaker form of elliptic-curve cryptography, and the NSA/CISA advice (2026-12-02) to move to post-quantum key exchange. An audit found SSH already negotiates `mlkem768x25519-sha256` on all three hosts, but `traefik:v3.0.4` (Go 1.22.4) offered only X25519. Plan and progress log: BookStack *Projects → Post-quantum TLS: Traefik v3.8*.
+- **Change:** tag only (commit `70692cc`), deployed via Komodo `DeployStack`. v3.8.2 is built with Go 1.27.5. v3.7.21 and v3.8.1+ enable `X25519MLKEM768` by default. No config changes.
+- **Dry run first:** a throwaway v3.8.2 on copies of `traefik.yml`/`config.yml` (LE staging, temp acme store, log level WARN) produced no errors. Backups on nelson-nuc are `traefik/data/*.bak-20261211-092525-pre-v3.8` (including `acme.json`).
+- **Verified:**
+  - `docs.local…`, `auth.nelsonhickman.com` and LDAPS :636 (tested from kirks-bar) negotiate `X25519MLKEM768`.
+  - All 29 hostnames give the same status code as before.
+  - Public sites through Cloudflare return `200`.
+  - No `ERR` lines.
+- **Expected warnings** (live Traefik logs at ERR level, so they show only with WARN). All left alone:
+  - TLS options `default` and servers transport `default@internal` allow non-post-quantum key exchange.
+  - ForwardAuth `maxResponseBodySize=-1` on every `authelia@docker` router.
+  - `aliasHeadersStrategy` not configured.
+  - Encoded-characters advisory.
+- **Testing LDAPS from a workstation fails by design:** `lldap-kirks-bar` allows only `192.168.88.23`, so other clients get a dropped connection (`unexpected eof`), not a TLS error. Test from kirks-bar.
+- **Not restricted to TLS 1.3 + post-quantum:** TLS 1.2 clients and backends (Jellyfin's LDAP client, Proxmox/UniFi) may need it.
+- **Follow-ups:** cloudflared tunnel post-quantum settings, Tailscale/WireGuard (no post-quantum option yet), MikroTik IPsec/WireGuard pre-shared key, and checking the curves once the ECC finding is disclosed.
