@@ -598,3 +598,18 @@ Tailscale 1.106 (2026-12-02) adds an ML-KEM-768 hybrid step to the WireGuard han
 - **No alert fired** because `/etc/cron.d/router-backup` had `ROUTER_BACKUP_PUSH_URL=""`. Fixed the same day: Uptime Kuma push monitor **router-backup** (group *Admin Tasks*, 90000 s heartbeat). The URL is passed at run time (`-e router_backup_push_url=…`, read from `kuma.db` on nelson-nuc so the token was never printed), because the repo is public and its default is `""`. **Rerunning `router-backup.yml` without that `-e` silences the alert again.** Tested through a one-shot `/etc/cron.d/router-backup-test` entry (removed afterwards): a backup at 10:41:05 and an up heartbeat at the same second.
 - **db-backup, secrets-backup and pihole-backup had no push monitors either.** The user added `db-backup`, `secrets-backup` and `pihole-backup` (Admin Tasks, 90000 s). Their URLs were applied the same way, after a `--check` run (no `--diff`, which would print the token) showed only the cron task changing on each host. One-shot cron test entries at 10:57 ran all seven jobs (db and secrets on three hosts each, plus the Pi), with no errors, and Kuma recorded an up heartbeat for every one. The test entries were removed. db-backup and secrets-backup share one monitor across three hosts, so a host whose job silently stops is hidden by the others. Monitor list: BookStack *Exceptions → App settings that live in the app*.
 - **JetKVM name:** its lease was made static on the MikroTik (comment `JetKVM`), and `192.168.88.159 jetkvm.lan` was added to the Pi's `dns.hosts` with `pihole-FTL --config`. It reaches the secondary through nebula-sync.
+
+## MikroTik: VPN audit and service hardening (2026-12-11)
+
+For the post-quantum review: the router has **no VPN** configured. WireGuard, IPsec (only the unused stock default profile/proposal), L2TP, PPTP, SSTP and OpenVPN are all unused or disabled, with no PPP secrets. Remote access is Tailscale only. On RouterOS 7.25.3 the router's SSH already negotiates `mlkem768x25519-sha256`. Winbox (EC-SRP5) and plain-HTTP WebFig aren't post-quantum but are LAN-only.
+- **BookStack was stale:** it said the "drop all from WAN" input rule was disabled. It's enabled, and already was in the oldest kept export (2026-11-11). The 12-09 (7.24.5) and 12-11 (7.25.3) exports have identical service settings, so the update changed nothing there.
+- **Hardening (user-approved):**
+  - Disabled `api` (8728), `api-ssl` (8729, no certificate) and `reverse-proxy` (443, a 7.x default with nothing configured).
+  - Set `/ip ssh strong-crypto=yes`.
+  - Before the change, nothing appeared to use the API: no Home Assistant MikroTik integration, and only SSH and web logins in the router's log.
+- **Verified:**
+  - A fresh SSH session still negotiates ML-KEM, now with AES-256-GCM.
+  - 8728, 8729 and 443 refuse connections. WebFig returns `200` through Traefik.
+  - A one-shot cron run of `router-backup` at 11:47 succeeded and pushed up to Kuma.
+- **Key-only SSH on the router is deferred until the SSO project is done.**
+- **Gotcha:** a RouterOS command line containing `$` inside a `~"…"` regex failed with `syntax error` and ran **nothing**, because RouterOS parses the whole line first. Use `[find name=…]` per item instead.
