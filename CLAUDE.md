@@ -36,7 +36,7 @@ Standing rules for working in this repo. Keep this file short: it's loaded into 
 ## Host gotchas
 
 - **nelson-nuc runs kernel 7.x: never go back to a `mongo:8.0` tag** for Komodo (crash-loops); it's pinned to 8.2.x.
-- Before any Ubuntu release upgrade: `apt-mark showauto docker.io containerd runc`; if listed, `sudo apt-mark manual docker.io` (the upgrade's autoremove deleted Docker on quark-vm).
+- Before any Ubuntu release upgrade: `apt-mark showauto docker.io containerd runc`; if listed, `sudo apt-mark manual docker.io` (the upgrade's autoremove deleted Docker on quark-vm). Afterwards, run homelab-ansible `playbooks/tailscale.yml`: the upgrade disables third-party apt sources, and Tailscale's stayed off for 2½ months.
 - Bind services to LAN IPs, not Tailscale IPs: Tailscale comes up after Docker at boot.
 - A container binding a **subdirectory** of `/mnt/nas` doesn't see a remount; `nas-remount-restart.service` (homelab-ansible) restarts those containers. Don't make media binds `:ro` (Jellyfin writes metadata).
 - Scheduled jobs avoid 01:00–03:00 (DST). Test cron jobs through cron, not by running the script; quote empty env values in `/etc/cron.d` files.
