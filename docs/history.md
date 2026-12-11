@@ -569,6 +569,8 @@ Reason: the December 2026 reports of an AI-found weakness in a weaker form of el
   - All 29 hostnames give the same status code as before.
   - Public sites through Cloudflare return `200`.
   - No `ERR` lines.
+  - All 29 Uptime Kuma monitors are up.
+  - The user's private-window check passed: Authelia login, Traefik dashboard, Jellyfin LDAP login.
 - **Expected warnings** (live Traefik logs at ERR level, so they show only with WARN). All left alone:
   - TLS options `default` and servers transport `default@internal` allow non-post-quantum key exchange.
   - ForwardAuth `maxResponseBodySize=-1` on every `authelia@docker` router.
