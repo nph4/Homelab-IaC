@@ -638,3 +638,23 @@ Until now every Traefik-routed container on nelson-nuc shared the flat `proxy` n
   - NextCloud `occ status` is fine, Redis connects, and cron runs. Mealie, AdventureLog and Authelia are healthy.
   - **Tailnet path:** the user's phone on cellular + Tailscale logged in to Dozzle with a password only. Authelia's `authentication_logs` recorded `172.29.0.1`, `1FA` (20:50 PST), so `gw_priority` kept Traefik's published ports on `proxy`. To read that table without touching the live DB, mount `auth_authelia-config` read-only into a throwaway alpine and open `file:/c/db.sqlite3?immutable=1`.
 - **Still open, not part of this change:** any container can reach host-published ports on `192.168.88.101`, the same as the LAN can. That includes Traefik on 80/443 (which goes through Authelia) and `dozzle-agent:7007`, `unifi:8080/8443` and the fantasy-football app's `5001` (which don't).
+
+## Published ports locked down: fantasy football, UniFi 8443, Dozzle agents (2026-12-11)
+
+Follow-up to the network split. These published ports were reachable from the LAN and from every container without SSO.
+
+- **Fantasy-football report (`5001`):** removed. Nothing in the container listens on 5000: it idles on `tail -f /dev/null`, and `report.sh` (Tuesday 09:00 cron) runs the report with `docker exec`.
+  - The compose file lives outside this repo, in the fork clone at `/home/nelson/fantasy-football-metrics-weekly-report/`. It was edited on the host only; the original is `compose.yaml.bak-20261211`.
+  - Recreated with `docker compose up -d`: no ports, and Python runs.
+- **UniFi `8443` (web UI):** no longer published (commit `c6620fc`). `unifi` joined `proxy`, and the static route in `traefik/config.yml` now points at `https://unifi:8443`. The host copy was synced in place after checking that it matched the repo.
+  - Cold backup first: `/home/nelson/unifi-backup-pre-netsplit-20261211.tar.gz`.
+  - `8080` (inform) and `3478/udp` (STUN) stay published. All four devices inform to `http://192.168.88.101:8080/inform` (read from UniFi's `ace.device` collection).
+  - After the restart, `server.log` showed `inform_stat` activity at 21:02. The UI returns `200` through Traefik, and `:8443` on the host refuses connections.
+  - Only Traefik's usual transient `https-redirectscheme@file does not exist` error appeared, from the `config.yml` rewrite.
+  - **Checking informs:** at the default log level, normal informs aren't logged and `/proc/net/tcp*` showed no sockets. Use `inform_stat` lines or the device list instead.
+- **Dozzle agents (`7007` on all three hosts):** commit `f1d3586`.
+  - **The problem:** v10.0.7 agents use mTLS, but by default every hub and agent uses the same built-in pair, which is compiled into every copy of the public image. Anyone who could reach 7007 could connect their own Dozzle and read every container log. Shell and actions are off by default in v10.0.7, but newer docs say agents "allow everything by default".
+  - **From the source:** the agent pins its own leaf certificate as the only client CA (`RequireAndVerifyClientCert`), and the hub uses `InsecureSkipVerify`. So all four containers need the identical pair; SANs don't matter.
+  - **Fix:** a private ECDSA pair (expires 2036-12-08; paths and how to rotate are on BookStack *Exceptions → Secrets and env files*), passed as Docker secrets through `DOZZLE_CERT`/`DOZZLE_KEY`. Agents also pin `DOZZLE_ENABLE_SHELL`/`ACTIONS=false`.
+  - **Gotcha:** if the cert or key file is missing, Dozzle silently falls back to the built-in pair. Check for `Loaded custom dozzle certificate and key` in each container's log.
+  - **Verified:** all four containers log that line, and the hub shows `clients: 3`. A throwaway hub using the default cert was rejected by all three agents with `tls: certificate required`.
