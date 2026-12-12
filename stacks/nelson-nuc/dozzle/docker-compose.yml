@@ -14,6 +14,13 @@ services:
       # Shows the user Authelia logged in (Remote-User/-Email/-Name headers)
       DOZZLE_AUTH_PROVIDER: forward-proxy
       DOZZLE_REMOTE_AGENT: 100.76.105.3:7007, 100.69.15.50:7007, 100.110.243.115:7007
+      # Same private cert pair as every agent (see dozzle-agent); agents reject any other cert.
+      DOZZLE_CERT: /run/secrets/dozzle_cert
+      DOZZLE_KEY: /run/secrets/dozzle_key
+
+    secrets:
+      - dozzle_cert
+      - dozzle_key
 
     labels:
       - "traefik.enable=true"
@@ -28,3 +35,9 @@ services:
 networks:
   proxy:
     external: true
+
+secrets:
+  dozzle_cert:
+    file: /home/nelson/containers/dozzle/certs/dozzle_cert.pem
+  dozzle_key:
+    file: /home/nelson/containers/dozzle/certs/dozzle_key.pem

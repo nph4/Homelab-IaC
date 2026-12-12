@@ -6,10 +6,28 @@ services:
     command: agent
     restart: unless-stopped
 
+    # Private cert pair shared with the hub (`dozzle` on nelson-nuc): the agent only accepts
+    # a hub presenting this exact cert. Without it Dozzle silently falls back to the built-in
+    # pair that ships in every copy of the image, so anyone reaching 7007 could read every log.
+    # Shell and actions pinned off on the agent (newer Dozzle versions default them on).
     environment:
       TZ: America/Los_Angeles
+      DOZZLE_CERT: /run/secrets/dozzle_cert
+      DOZZLE_KEY: /run/secrets/dozzle_key
+      DOZZLE_ENABLE_SHELL: "false"
+      DOZZLE_ENABLE_ACTIONS: "false"
+
+    secrets:
+      - dozzle_cert
+      - dozzle_key
 
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - "7007:7007"
+
+secrets:
+  dozzle_cert:
+    file: /home/nelson/containers/dozzle/certs/dozzle_cert.pem
+  dozzle_key:
+    file: /home/nelson/containers/dozzle/certs/dozzle_key.pem
