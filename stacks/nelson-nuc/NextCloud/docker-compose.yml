@@ -6,7 +6,7 @@ services:
     container_name: nextcloud-db
     restart: unless-stopped
     networks:
-      - proxy
+      - internal
     volumes:
       - nextcloud-db:/var/lib/postgresql/data
     environment:
@@ -25,7 +25,7 @@ services:
     container_name: nextcloud-redis
     restart: unless-stopped
     networks:
-      - proxy
+      - internal
     environment:
       TZ: America/Los_Angeles
     volumes:
@@ -35,8 +35,10 @@ services:
     image: nextcloud:32.0.15-apache
     container_name: nextcloud
     restart: unless-stopped
+    # Internet-facing (cloudflared): `public`, not `proxy`; db, redis and cron stay on the stack-private network
     networks:
-      - proxy
+      - internal
+      - public
     depends_on:
       - nextcloud-db
       - nextcloud-redis
@@ -46,7 +48,7 @@ services:
       TZ: America/Los_Angeles
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
+      - "traefik.docker.network=public"
       - "traefik.http.routers.nextcloud.rule=Host(`nextcloud.nelsonhickman.com`)"
       - "traefik.http.routers.nextcloud.entrypoints=https"
       - "traefik.http.routers.nextcloud.tls=true"
@@ -58,7 +60,7 @@ services:
     container_name: nextcloud-cron
     restart: unless-stopped
     networks:
-      - proxy
+      - internal
     depends_on:
       - nextcloud
     environment:
@@ -77,5 +79,7 @@ volumes:
   nextcloud-data:
 
 networks:
-  proxy:
+  public:
     external: true
+  internal:
+    driver: bridge

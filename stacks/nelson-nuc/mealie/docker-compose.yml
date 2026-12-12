@@ -6,8 +6,9 @@ services:
     container_name: mealie
     restart: unless-stopped
 
+    # Internet-facing (cloudflared): `public`, not `proxy`
     networks:
-      - proxy
+      - public
 
     volumes:
       - mealie-data:/app/data/
@@ -44,6 +45,7 @@ services:
 
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=public"
       - "traefik.http.routers.mealie.rule=Host(`mealie.local.nelsonhickman.com`) || Host(`mealie.nelsonhickman.com`)"
       - "traefik.http.routers.mealie.entrypoints=https"
       - "traefik.http.routers.mealie.tls=true"
@@ -61,5 +63,5 @@ volumes:
     external: true
 
 networks:
-  proxy:
+  public:
     external: true

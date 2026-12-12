@@ -6,8 +6,10 @@ services:
     container_name: adventurelog
     restart: unless-stopped
 
+    # Internet-facing (cloudflared): `public`, not `proxy`; db on the stack-private network
     networks:
-      - proxy
+      - internal
+      - public
 
     depends_on:
       adventurelog-db:
@@ -44,6 +46,7 @@ services:
 
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=public"
       - "traefik.http.routers.adventurelog.rule=Host(`adventurelog.nelsonhickman.com`)"
       - "traefik.http.routers.adventurelog.entrypoints=https"
       - "traefik.http.routers.adventurelog.tls=true"
@@ -56,7 +59,7 @@ services:
     restart: unless-stopped
 
     networks:
-      - proxy
+      - internal
 
     volumes:
       - adventurelog-db:/var/lib/postgresql/data/
@@ -87,5 +90,7 @@ volumes:
     driver: local
 
 networks:
-  proxy:
+  public:
     external: true
+  internal:
+    driver: bridge

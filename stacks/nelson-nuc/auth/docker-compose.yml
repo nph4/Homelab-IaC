@@ -56,9 +56,10 @@ services:
     restart: unless-stopped
     depends_on:
       - lldap
+    # Public portal (cloudflared): `public`, not `proxy`. Traefik reaches it there for forward-auth.
     networks:
       - internal
-      - proxy
+      - public
     volumes:
       # db.sqlite3 (MFA registrations, encrypted with the storage key)
       - authelia-config:/config
@@ -97,7 +98,7 @@ services:
       AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE: /run/secrets/authelia_oidc_hmac_secret
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=proxy"
+      - "traefik.docker.network=public"
 
       # Login portal (public through the cloudflared tunnel)
       - "traefik.http.routers.authelia.rule=Host(`auth.nelsonhickman.com`)"
@@ -166,6 +167,8 @@ volumes:
 
 networks:
   proxy:
+    external: true
+  public:
     external: true
   internal:
     driver: bridge
