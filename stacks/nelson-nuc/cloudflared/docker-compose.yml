@@ -21,6 +21,12 @@ services:
 
     environment:
       TZ: America/Los_Angeles
+      # Post-quantum only (X25519MLKEM768) on the tunnel to Cloudflare, with no
+      # fallback to a classical handshake. Post-quantum works only over QUIC,
+      # so QUIC is pinned too (no HTTP/2 fallback). If UDP 7844 out to
+      # Cloudflare ever breaks, the tunnel goes down instead of downgrading.
+      TUNNEL_POST_QUANTUM: "true"
+      TUNNEL_TRANSPORT_PROTOCOL: quic
 
 networks:
   public:
