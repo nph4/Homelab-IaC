@@ -90,6 +90,11 @@ sections:
     url: https://calibre.local.nelsonhickman.com
     target: newtab
     statusCheck: true
+    # Monitoring account through Authelia; filled in at startup by dashy-start.sh.
+    # /login answers 200 directly (uptime-kuma has no calibre-web account).
+    statusCheckUrl: https://calibre.local.nelsonhickman.com/login
+    statusCheckHeaders:
+      Authorization: Basic __MONITORING_BASIC_AUTH__
     id: 10_600_calibreweb
   - title: Vert
     description: Self-hosted file converter
