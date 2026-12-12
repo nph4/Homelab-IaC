@@ -9,8 +9,14 @@ services:
     security_opt:
       - no-new-privileges:true
 
+    # On both networks: `proxy` (internal apps) and `public` (cloudflared and
+    # internet-facing apps). gw_priority keeps published ports and the default
+    # route on `proxy`, so tailnet clients still arrive from 172.29.0.1, which
+    # Authelia trusts as internal.
     networks:
-      - proxy
+      proxy:
+        gw_priority: 1
+      public: {}
 
     ports:
       - "80:80"
@@ -68,4 +74,6 @@ secrets:
 
 networks:
   proxy:
+    external: true
+  public:
     external: true
