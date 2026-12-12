@@ -13,9 +13,12 @@ services:
     # internet-facing apps). gw_priority keeps published ports and the default
     # route on `proxy`, so tailnet clients still arrive from 172.29.0.1, which
     # Authelia trusts as internal.
+    # The proxy address is pinned: calibre-web trusts its Remote-User header
+    # only from 172.29.0.5 (Admin → Configuration → reverse proxy login).
     networks:
       proxy:
         gw_priority: 1
+        ipv4_address: 172.29.0.5
       public: {}
 
     ports:
