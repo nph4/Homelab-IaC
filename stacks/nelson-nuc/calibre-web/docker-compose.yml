@@ -22,6 +22,7 @@ services:
       - traefik.http.routers.calibre.entrypoints=https
       - traefik.http.routers.calibre.tls=true
       - traefik.http.routers.calibre.tls.certresolver=cloudflare
+      - traefik.http.routers.calibre.service=calibre
       - traefik.http.services.calibre.loadbalancer.server.port=8083
       # Shared secret for calibre-web's reverse-proxy header login (0.6.27+). The value
       # comes from Komodo: stack environment CALIBRE_PROXY_SECRET=[[CALIBRE_PROXY_SECRET]]
@@ -35,6 +36,18 @@ services:
       - traefik.http.middlewares.calibre-proxy-secret.headers.customrequestheaders.X-Scheme=https
       # Order matters: Authelia first (it replaces any client-sent Remote-User), then the secret.
       - traefik.http.routers.calibre.middlewares=authelia@docker,calibre-proxy-secret
+      # Kobo sync gets its own router WITHOUT the secret: calibre-web forwards the incoming
+      # headers to storeapi.kobo.com on /v1/initialization and other store-proxied calls, so the
+      # secret leaked to Kobo on 2026-12-12 and was rotated. Authelia bypasses /kobo/<token>/
+      # (the token is the device's credential); X-Scheme keeps the sync URLs https.
+      - traefik.http.middlewares.calibre-scheme.headers.customrequestheaders.X-Scheme=https
+      - traefik.http.routers.calibre-kobo.rule=Host(`calibre.local.nelsonhickman.com`) && PathPrefix(`/kobo/`)
+      - traefik.http.routers.calibre-kobo.priority=100
+      - traefik.http.routers.calibre-kobo.entrypoints=https
+      - traefik.http.routers.calibre-kobo.tls=true
+      - traefik.http.routers.calibre-kobo.tls.certresolver=cloudflare
+      - traefik.http.routers.calibre-kobo.service=calibre
+      - traefik.http.routers.calibre-kobo.middlewares=authelia@docker,calibre-scheme
       # Nightly SQLite backup to the NAS (homelab-ansible playbooks/db-backup.yml).
       # metadata.db is the Calibre library database, bind-mounted from local disk over /books.
       - homelab.backup.sqlite=/config/app.db,/config/metadata.db
