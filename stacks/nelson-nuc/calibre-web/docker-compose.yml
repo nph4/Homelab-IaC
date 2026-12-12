@@ -29,7 +29,8 @@ services:
       # Traefik overwrites any client-sent value. calibre-web also trusts only Traefik's
       # pinned proxy address, 172.29.0.5.
       - traefik.http.middlewares.calibre-proxy-secret.headers.customrequestheaders.X-Calibre-Proxy-Secret=${CALIBRE_PROXY_SECRET:?set in Komodo}
-      - traefik.http.routers.calibre.middlewares=calibre-proxy-secret
+      # Order matters: Authelia first (it replaces any client-sent Remote-User), then the secret.
+      - traefik.http.routers.calibre.middlewares=authelia@docker,calibre-proxy-secret
       # Nightly SQLite backup to the NAS (homelab-ansible playbooks/db-backup.yml).
       # metadata.db is the Calibre library database, bind-mounted from local disk over /books.
       - homelab.backup.sqlite=/config/app.db,/config/metadata.db
