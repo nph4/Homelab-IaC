@@ -23,6 +23,13 @@ services:
       - traefik.http.routers.calibre.tls=true
       - traefik.http.routers.calibre.tls.certresolver=cloudflare
       - traefik.http.services.calibre.loadbalancer.server.port=8083
+      # Shared secret for calibre-web's reverse-proxy header login (0.6.27+). The value
+      # comes from Komodo: stack environment CALIBRE_PROXY_SECRET=[[CALIBRE_PROXY_SECRET]]
+      # (secret Variable; copy in /home/nelson/containers/calibre-web/proxy_secret).
+      # Traefik overwrites any client-sent value. calibre-web also trusts only Traefik's
+      # pinned proxy address, 172.29.0.5.
+      - traefik.http.middlewares.calibre-proxy-secret.headers.customrequestheaders.X-Calibre-Proxy-Secret=${CALIBRE_PROXY_SECRET:?set in Komodo}
+      - traefik.http.routers.calibre.middlewares=calibre-proxy-secret
       # Nightly SQLite backup to the NAS (homelab-ansible playbooks/db-backup.yml).
       # metadata.db is the Calibre library database, bind-mounted from local disk over /books.
       - homelab.backup.sqlite=/config/app.db,/config/metadata.db
