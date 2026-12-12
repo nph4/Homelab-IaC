@@ -613,3 +613,27 @@ For the post-quantum review: the router has **no VPN** configured. WireGuard, IP
   - A one-shot cron run of `router-backup` at 11:47 succeeded and pushed up to Kuma.
 - **Key-only SSH on the router is deferred until the SSO project is done.**
 - **Gotcha:** a RouterOS command line containing `$` inside a `~"…"` regex failed with `syntax error` and ran **nothing**, because RouterOS parses the whole line first. Use `[find name=…]` per item instead.
+
+## Public and internal Docker networks split (2026-12-11)
+
+Until now every Traefik-routed container on nelson-nuc shared the flat `proxy` network (`172.29.0.0/16`, 27 containers). Any of them could reach any other directly, which bypassed Authelia forward-auth (see the 2026-11 Uptime Kuma note). That included cloudflared, the internet-facing apps, and the NextCloud and AdventureLog databases.
+
+- **Before the change:**
+  - The tunnel's four hostnames (mealie, nextcloud, adventurelog, auth) all target `https://traefik:443`, so cloudflared needs only Traefik.
+  - Kuma monitors and Dashy tiles use Traefik hostnames, not container names. OIDC clients use `auth.nelsonhickman.com`, which resolves to `192.168.88.101`.
+  - NextCloud's `trusted_proxies` is `172.16.0.0/12`, which already covers a new subnet.
+- **Backups:** live `pg_dump`s to `/home/nelson/containers/{adventurelog,nextcloud}/pre-netsplit-20261211-2036.sql`. Restore-tested into throwaway containers, with matching table counts (52 and 184).
+- **Network:** created `public` by hand (`172.30.0.0/24`, gateway `.1`). It is outside Git; see the README's "What runs manually".
+- **Traefik first** (commit `d03353a`): it joined `public`, with `gw_priority: 1` on `proxy`. Its default route stayed `via 172.29.0.1`, so published ports still land on `proxy` and tailnet clients still arrive from `172.29.0.1`, which Authelia trusts.
+- **Then the rest** (commit `f9fe557`):
+  - cloudflared moved to `public` at `172.30.0.20` (pinned).
+  - Authelia, Mealie, NextCloud and AdventureLog moved to `public` with `traefik.docker.network=public`.
+  - `nextcloud-db`/`redis`/`cron` and `adventurelog-db` moved to stack-private `internal` networks.
+  - In Authelia's config, only comments changed; the `172.29.0.1/32` rule stays.
+  - The Komodo stack is `nextcloud` (lowercase). My manual deploy hit "Resource is busy" because the 5-minute procedure had already started it.
+- **Verified 20:40–20:50 PST:**
+  - Busybox probes: from `public`, only Traefik and Authelia answer. Kuma, LLDAP, Komodo, the databases and `172.29.0.9` are closed. From `proxy`, Mealie, Authelia and `172.30.0.4` are closed, and neither database is reachable.
+  - **Probe gotcha:** a bare name that isn't on the network (`dozzle`, `nextcloud`) resolves through the `local.nelsonhickman.com` search domain to the host. `dozzle:8080` therefore looked "open"; it's UniFi's published inform port, not Dozzle. Probe by IP, or check what the name resolves to.
+  - All `*.local` sites and the four public hostnames answer (the public ones tested via `--resolve` to a Cloudflare IP). OIDC discovery works.
+  - NextCloud `occ status` is fine, Redis connects, and cron runs. Mealie, AdventureLog and Authelia are healthy.
+- **Still open, not part of this change:** any container can reach host-published ports on `192.168.88.101`, the same as the LAN can. That includes Traefik on 80/443 (which goes through Authelia) and `dozzle-agent:7007`, `unifi:8080/8443` and the fantasy-football app's `5001` (which don't).
