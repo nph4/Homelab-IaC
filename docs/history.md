@@ -664,3 +664,11 @@ Follow-up to the network split. These published ports were reachable from the LA
 - **Hairpin test (2026-12-12 14:10 PST):** throwaway `curlimages/curl` containers on `public` and on `proxy` each sent one failed `/api/firstfactor` (made-up username) to `auth.nelsonhickman.com`, which resolves to `192.168.88.101`. Authelia logged `remote_ip=172.29.0.1` for both. So any container on nelson-nuc counts as Authelia `internal` (password only, no TOTP), the same as a LAN device. It predates the split.
   - **Reading the result:** unknown usernames aren't written to `authentication_logs`, so read `docker logs authelia` instead.
   - **Possible fix**, tracked on BookStack *Projects → SSO → When we have time*: `--snat-subnet-routes=false` plus a router route so tailnet clients keep their `100.x` addresses, a direct pinned path for Kuma, then drop `172.29.0.1/32`.
+
+## Post-quantum Tailscale: iPad and framework done, JetKVM left (2026-12-12)
+
+Follow-up to the Tailscale 1.106 entry (2026-12-11). Checked per peer with `tailscale status --json` after a plain `ping` to force a WireGuard handshake.
+- **iPad** (`ipad-mini-gen-5`, last seen 2026-09-09 until the user updated it from the App Store): `wg-v1-ts-pqh-v1` from nelson-nuc and from framework, on a direct LAN path. Both iOS devices report their HostName as `localhost`; tell them apart by `DNSName`.
+- **framework was on 1.96.4**, for the same reason as nelson-nuc and quark-vm: its 26.10 (`stonking`) release upgrade left `tailscale.list.disabled` and a `noble` stub, so apt had no Tailscale source. framework isn't in the homelab-ansible inventory and has no passwordless sudo, so the user ran the playbook's steps by hand: a `tailscale.list` for `ubuntu stonking` (the keyring was already there), removing the `.disabled` file, then `apt install tailscale`. Now on 1.106.5. `RouteAll` (accept-routes) is still `true` and the home-LAN `ip rule` (priority 5200, from NetworkManager's `50-home-lan-local`) survived the tailscaled restart. framework → nelson-nuc and framework → iPad negotiate `wg-v1-ts-pqh-v1`.
+- **Rerun this after framework's next release upgrade too**, by hand, since the playbook doesn't cover workstations.
+- **Still `wg-v1`:** JetKVM (`jetkvm-ca892a5ceba99564`), because its firmware bundles an older Tailscale. It's the only one left; recheck after its firmware updates.
