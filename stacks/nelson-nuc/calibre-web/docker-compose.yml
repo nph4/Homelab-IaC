@@ -27,8 +27,12 @@ services:
       # comes from Komodo: stack environment CALIBRE_PROXY_SECRET=[[CALIBRE_PROXY_SECRET]]
       # (secret Variable; copy in /home/nelson/containers/calibre-web/proxy_secret).
       # Traefik overwrites any client-sent value. calibre-web also trusts only Traefik's
-      # pinned proxy address, 172.29.0.5.
+      # pinned proxy address, which it sees as ::ffff:172.29.0.5, so its trusted-IP setting
+      # lists both forms: 172.29.0.5,::ffff:172.29.0.5.
       - traefik.http.middlewares.calibre-proxy-secret.headers.customrequestheaders.X-Calibre-Proxy-Secret=${CALIBRE_PROXY_SECRET:?set in Komodo}
+      # calibre-web reads the scheme only from X-Scheme. Without it, 0.6.27 hands the Kobo an
+      # http:// library_sync URL in /v1/initialization, Traefik 301s it, and the sync fails.
+      - traefik.http.middlewares.calibre-proxy-secret.headers.customrequestheaders.X-Scheme=https
       # Order matters: Authelia first (it replaces any client-sent Remote-User), then the secret.
       - traefik.http.routers.calibre.middlewares=authelia@docker,calibre-proxy-secret
       # Nightly SQLite backup to the NAS (homelab-ansible playbooks/db-backup.yml).
