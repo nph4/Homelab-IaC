@@ -16,11 +16,20 @@ services:
       - /home/nelson/unifi:/unifi
       - unifi-run:/unifi/run
 
+    # Web UI (8443) is reached only through Traefik on `proxy` (static route in
+    # traefik/config.yml -> https://unifi:8443), so it isn't published.
+    # 8080 (device inform) and 3478/udp (STUN) must stay published for the APs and switches.
+    networks:
+      - proxy
+
     ports:
       - "3478:3478/udp"
       - "8080:8080/tcp"
-      - "8443:8443/tcp"
 
 volumes:
   unifi-run:
     driver: local
+
+networks:
+  proxy:
+    external: true
