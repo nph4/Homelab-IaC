@@ -64,15 +64,6 @@ access_control:
       resources:
         - '^/api/push/[A-Za-z0-9]+([?].*)?$'
       policy: bypass
-    # calibre-web's Kobo sync (the token in the path is the device's credential) and OPDS
-    # (calibre-web's own Basic auth). Everything else on calibre goes through forward_auth_sites,
-    # and calibre-web logs the user in from Remote-User (0.6.27 reverse-proxy login, trusted only
-    # from Traefik's 172.29.0.5 with the X-Calibre-Proxy-Secret header).
-    - domain: calibre.local.nelsonhickman.com
-      resources:
-        - '^/kobo/[A-Za-z0-9]+/'
-        - '^/opds([/?].*)?$'
-      policy: bypass
     # Monitoring account (LLDAP user uptime-kuma, group monitoring): Uptime Kuma monitors and Dashy
     # status checks send it as HTTP Basic auth. Basic auth is one factor only, so it's limited to
     # the LAN/tailnet; from anywhere else no rule matches the group and the request is denied.
@@ -86,7 +77,6 @@ access_control:
         - days-since.local.nelsonhickman.com
         - lldap.local.nelsonhickman.com
         - traefik-dashboard.local.nelsonhickman.com
-        - calibre.local.nelsonhickman.com
       policy: one_factor
       networks:
         - internal
