@@ -1,0 +1,43 @@
+services:
+  renovate:
+    build: .
+    # The tag follows the Renovate version in the Dockerfile's FROM line
+    image: homelab-renovate:45.35.2
+    # Built locally, never on a registry: without this, Komodo's `docker compose pull` fails on the image
+    pull_policy: build
+    container_name: renovate
+    # Run once and exit. Every deploy of this stack is a Renovate run: the Komodo procedure
+    # "Renovate Weekly" deploys it on Saturdays at 07:00 Pacific, plus whenever this stack changes.
+    restart: "no"
+
+    environment:
+      - TZ=America/Los_Angeles
+      - LOG_LEVEL=info
+      # GitHub App "nph-homelab-renovate" (BookStack: Exceptions). IDs aren't secret; the private key is.
+      - GITHUB_APP_ID=6221812
+      - GITHUB_APP_INSTALLATION_ID=192991242
+      - GITHUB_APP_KEY_FILE=/run/secrets/github_app_key
+      # Global (self-hosted) config. The per-repo rules live in renovate.json at the repo root.
+      - RENOVATE_PLATFORM=github
+      - RENOVATE_REPOSITORIES=nph4/Homelab-IaC
+      - RENOVATE_ONBOARDING=false
+      - RENOVATE_REQUIRE_CONFIG=required
+      - RENOVATE_REPOSITORY_CACHE=enabled
+      - RENOVATE_GIT_AUTHOR=nph-homelab-renovate[bot] <369174574+nph-homelab-renovate[bot]@users.noreply.github.com>
+      # Dry run until the rules are tuned (CI/CD project, Phase 1): logs what it would do, opens nothing
+      - RENOVATE_DRY_RUN=full
+
+    secrets:
+      - github_app_key
+
+    volumes:
+      # Renovate's base dir: repository cache and package lookups, so weekly runs stay quick
+      - cache:/tmp/renovate
+
+secrets:
+  github_app_key:
+    # Must be readable by the image's user (uid 12021): mode 0644, inside a 0700 directory
+    file: /home/nelson/containers/renovate/github-app.pem
+
+volumes:
+  cache:

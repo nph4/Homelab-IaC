@@ -1,0 +1,145 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Self-hosted Renovate (stacks/nelson-nuc/renovate), run weekly by Komodo. BookStack: Projects → CI/CD: automated update PRs.",
+  "extends": ["config:recommended"],
+  "timezone": "America/Los_Angeles",
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "automerge": false,
+  "ignoreDeps": [
+    "authelia",
+    "dashy",
+    "days-since-incident",
+    "ansible-control",
+    "homelab-renovate",
+    "ghcr.io/vert-sh/vert"
+  ],
+  "customManagers": [
+    {
+      "description": "auth: the locally built authelia tag follows authelia/Dockerfile's FROM",
+      "customType": "regex",
+      "managerFilePatterns": ["/^stacks/nelson-nuc/auth/docker-compose\\.yml$/"],
+      "matchStrings": ["image:\\s*authelia:(?<currentValue>\\S+)"],
+      "depNameTemplate": "authelia/authelia",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "dashy: the locally built dashy tag follows the Dockerfile's FROM",
+      "customType": "regex",
+      "managerFilePatterns": ["/^stacks/nelson-nuc/dashy/docker-compose\\.yml$/"],
+      "matchStrings": ["image:\\s*dashy:(?<currentValue>\\S+)"],
+      "depNameTemplate": "lissy93/dashy",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "renovate: the locally built homelab-renovate tag follows the Dockerfile's FROM",
+      "customType": "regex",
+      "managerFilePatterns": ["/^stacks/nelson-nuc/renovate/docker-compose\\.yml$/"],
+      "matchStrings": ["image:\\s*homelab-renovate:(?<currentValue>\\S+)"],
+      "depNameTemplate": "ghcr.io/renovatebot/renovate",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "ansible: the pip-installed ansible package and the ansible-control tag that names it",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^stacks/nelson-nuc/ansible/Dockerfile$/",
+        "/^stacks/nelson-nuc/ansible/docker-compose\\.yml$/"
+      ],
+      "matchStrings": [
+        "pip install[^\\n]*\\bansible==(?<currentValue>\\S+)",
+        "image:\\s*ansible-control:(?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "ansible",
+      "datasourceTemplate": "pypi"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Immich server and machine learning share a version: one PR",
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "groupName": "immich"
+    },
+    {
+      "description": "Immich's database image is changed only when an Immich release says so",
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "enabled": false
+    },
+    {
+      "description": "dozzle and its agents (three hosts) move together",
+      "matchPackageNames": ["amir20/dozzle"],
+      "groupName": "dozzle"
+    },
+    {
+      "description": "linuxserver tags: <version>-ls<build>",
+      "matchPackageNames": ["lscr.io/linuxserver/calibre-web", "lscr.io/linuxserver/bookstack"],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-ls(?<build>\\d+))?$"
+    },
+    {
+      "description": "it-tools tags are <date>-<commit>",
+      "matchPackageNames": ["corentinth/it-tools"],
+      "versioning": "loose"
+    },
+    {
+      "description": "Renovate itself releases several times a week: offer it once a month",
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "schedule": ["* * 1-7 * *"]
+    },
+    {
+      "description": "Stateful apps: back up before merging",
+      "matchPackageNames": [
+        "nextcloud",
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/paperless-ngx/paperless-ngx",
+        "ghcr.io/mealie-recipes/mealie",
+        "authelia/authelia",
+        "lldap/lldap",
+        "lscr.io/linuxserver/bookstack",
+        "mariadb",
+        "ghcr.io/seanmorley15/adventurelog",
+        "amruthpillai/reactive-resume",
+        "ghcr.io/sysadminsmedia/homebox",
+        "ghcr.io/ellite/wallos",
+        "advplyr/audiobookshelf",
+        "louislam/uptime-kuma",
+        "ghcr.io/home-assistant/home-assistant",
+        "postgres",
+        "postgis/postgis",
+        "redis",
+        "docker.io/valkey/valkey"
+      ],
+      "prBodyNotes": [
+        "**Back up before merging:** SQLite cold (container stopped), Postgres with a live `pg_dump`, then verify by restoring into a throwaway container. Merging deploys within 5 minutes."
+      ]
+    },
+    {
+      "description": "Postgres majors need a dump and restore",
+      "matchPackageNames": ["postgres", "postgis/postgis"],
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["needs-migration"],
+      "prBodyNotes": [
+        "**Postgres major:** the data directory is not upgraded in place. Dump, switch, restore; don't just merge."
+      ]
+    },
+    {
+      "description": "Nextcloud upgrades one major at a time",
+      "matchPackageNames": ["nextcloud"],
+      "matchUpdateTypes": ["major"],
+      "prBodyNotes": ["**Nextcloud major:** only one major at a time; skipping a major is unsupported."]
+    },
+    {
+      "description": "Jellyfin runs the family TV",
+      "matchPackageNames": ["docker.io/linuxserver/jellyfin"],
+      "addLabels": ["household-window"],
+      "prBodyNotes": ["**Jellyfin (family TV):** merge only in a household window, when nobody is watching."]
+    },
+    {
+      "description": "calibre-web is pinned on purpose",
+      "matchPackageNames": ["lscr.io/linuxserver/calibre-web"],
+      "prBodyNotes": [
+        "**calibre-web:** pinned at 0.6.26 because 0.6.27 broke Kobo sync (docs/history.md). Test Kobo sync before keeping this."
+      ]
+    }
+  ]
+}
