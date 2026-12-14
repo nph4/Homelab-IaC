@@ -24,8 +24,6 @@ services:
       - RENOVATE_REQUIRE_CONFIG=required
       - RENOVATE_REPOSITORY_CACHE=enabled
       - RENOVATE_GIT_AUTHOR=nph-homelab-renovate[bot] <369174574+nph-homelab-renovate[bot]@users.noreply.github.com>
-      # Dry run until the rules are tuned (CI/CD project, Phase 1): logs what it would do, opens nothing
-      - RENOVATE_DRY_RUN=full
 
     secrets:
       - github_app_key
