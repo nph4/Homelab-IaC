@@ -57,6 +57,12 @@
   ],
   "packageRules": [
     {
+      "description": "Shared base images: one PR per stack, so e.g. three Postgres majors are never one merge",
+      "matchPackageNames": ["postgres", "postgis/postgis", "redis", "mariadb", "python"],
+      "additionalBranchPrefix": "{{parentDir}}-",
+      "commitMessageSuffix": "({{parentDir}})"
+    },
+    {
       "description": "Immich server and machine learning share a version: one PR",
       "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
       "groupName": "immich"
@@ -137,7 +143,7 @@
     {
       "description": "calibre-web is pinned on purpose; its registry also holds stray v5.x-ls1 tags, so only 0.x is allowed",
       "matchPackageNames": ["lscr.io/linuxserver/calibre-web"],
-      "allowedVersions": "<1",
+      "allowedVersions": "/^0\\./",
       "prBodyNotes": [
         "**calibre-web:** pinned at 0.6.26 because 0.6.27 broke Kobo sync (docs/history.md). Test Kobo sync before keeping this."
       ]
