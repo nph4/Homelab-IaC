@@ -135,8 +135,9 @@
       "prBodyNotes": ["**Jellyfin (family TV):** merge only in a household window, when nobody is watching."]
     },
     {
-      "description": "calibre-web is pinned on purpose",
+      "description": "calibre-web is pinned on purpose; its registry also holds stray v5.x-ls1 tags, so only 0.x is allowed",
       "matchPackageNames": ["lscr.io/linuxserver/calibre-web"],
+      "allowedVersions": "<1",
       "prBodyNotes": [
         "**calibre-web:** pinned at 0.6.26 because 0.6.27 broke Kobo sync (docs/history.md). Test Kobo sync before keeping this."
       ]
