@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Self-hosted Renovate (stacks/nelson-nuc/renovate), run weekly by Komodo. BookStack: Projects → CI/CD: automated update PRs.",
+  "description": "Self-hosted Renovate (stacks/nelson-nuc/renovate), run daily by Komodo. BookStack: Projects → CI/CD: automated update PRs.",
   "extends": ["config:recommended"],
   "timezone": "America/Los_Angeles",
   "labels": ["dependencies"],

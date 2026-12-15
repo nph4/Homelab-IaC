@@ -7,7 +7,7 @@ services:
     pull_policy: build
     container_name: renovate
     # Run once and exit. Every deploy of this stack is a Renovate run: the Komodo procedure
-    # "Renovate Weekly" deploys it on Saturdays at 07:00 Pacific, plus whenever this stack changes.
+    # "Renovate Daily" deploys it every day at 07:00 Pacific, plus whenever this stack changes.
     restart: "no"
 
     environment:
@@ -29,7 +29,7 @@ services:
       - github_app_key
 
     volumes:
-      # Renovate's base dir: repository cache and package lookups, so weekly runs stay quick
+      # Renovate's base dir: repository cache and package lookups, so daily runs stay quick
       - cache:/tmp/renovate
 
 secrets:
