@@ -38,7 +38,7 @@ services:
       PRE_REQUEST_HEALTH_CHECK: "true"
 
   app:
-    image: amruthpillai/reactive-resume:v5.0.11
+    image: amruthpillai/reactive-resume:v5.3.2
     container_name: reactive-resume
     restart: unless-stopped
     depends_on:
