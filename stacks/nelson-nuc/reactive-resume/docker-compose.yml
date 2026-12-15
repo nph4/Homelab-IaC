@@ -62,7 +62,7 @@ services:
       PRINTER_ENDPOINT: ws://chrome:3000
 
       # SSO through Authelia (client `reactive-resume`); OAUTH_CLIENT_SECRET comes from the .env file.
-      # Callback: ${APP_URL}/api/auth/oauth2/callback/custom. Existing accounts link by email (better-auth,
+      # Callback: ${APP_URL}/api/auth/callback/custom (v5.2.8+; it was /api/auth/oauth2/callback/custom). Existing accounts link by email (better-auth,
       # email marked verified by RR's profile mapping); nelson's is me@nelsonhickman.com, matching LLDAP.
       # Signups stay on so other Authelia users get an account; FLAG_DISABLE_SIGNUPS would block that too.
       OAUTH_PROVIDER_NAME: Authelia

@@ -413,7 +413,10 @@ identity_providers:
         consent_mode: implicit
         # v5.0.11 doesn't enable better-auth's pkce option for the custom provider. Confidential client.
         require_pkce: false
+        # v5.2.8+ (Better Auth 1.7) calls back on /api/auth/callback/custom. The old /oauth2/ path is kept only
+        # so a rollback to v5.0.11 still logs in; remove it at the next Authelia change once v5.3.x is settled.
         redirect_uris:
+          - https://resume.local.nelsonhickman.com/api/auth/callback/custom
           - https://resume.local.nelsonhickman.com/api/auth/oauth2/callback/custom
         scopes:
           - openid
