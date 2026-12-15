@@ -25,6 +25,12 @@ services:
       - RENOVATE_REPOSITORY_CACHE=enabled
       - RENOVATE_GIT_AUTHOR=nph-homelab-renovate[bot] <369174574+nph-homelab-renovate[bot]@users.noreply.github.com>
 
+    # Optional: RENOVATE_PUSH_URL, the Uptime Kuma push monitor pinged only after a finished run
+    # (see .env-example). Not in the repo because the URL holds the monitor's token.
+    env_file:
+      - path: /home/nelson/containers/renovate/.env
+        required: false
+
     secrets:
       - github_app_key
 
