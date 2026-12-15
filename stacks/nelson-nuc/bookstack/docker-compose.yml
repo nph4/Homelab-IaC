@@ -11,6 +11,10 @@ services:
     env_file:
       - /home/nelson/containers/bookstack/.env
     environment:
+      # Don't remove or change this TZ. BookStack writes UTC wall-clock text into TIMESTAMP columns, and
+      # this session time zone (SYSTEM = Pacific) is what turns it back into the same text on read. The
+      # stored instants are therefore 7-8 h late, so a dump only reads back correctly in a MariaDB that
+      # also runs TZ=America/Los_Angeles; a bare mariadb container shows every time 8 h ahead.
       TZ: America/Los_Angeles
       MARIADB_DATABASE: bookstack
       MARIADB_USER: bookstack
@@ -44,6 +48,9 @@ services:
       PUID: "1000"
       PGID: "1000"
       TZ: America/Los_Angeles
+      # Show dates in the UI in Pacific. Storage stays UTC (APP_TIMEZONE unset): changing APP_TIMEZONE
+      # would make every existing row display 8 h early. See the TZ note on bookstack-db.
+      APP_DISPLAY_TIMEZONE: America/Los_Angeles
       APP_URL: https://docs.local.nelsonhickman.com
       DB_HOST: bookstack-db
       DB_PORT: "3306"
