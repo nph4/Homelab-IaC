@@ -1,6 +1,6 @@
 # Homelab-IaC
 
-Infrastructure-as-Code for my homelab. Every service runs as a Docker Compose stack, deployed and managed via GitOps rather than by hand through a web UI, by [Komodo](https://github.com/moghtech/komodo). Komodo pulls each compose file directly from this repo and redeploys a stack within 5 minutes of a commit that changes it. There's no build system, CI pipeline, or test suite; a compose file in this repo *is* the deployment.
+Infrastructure-as-Code for my homelab. Every service runs as a Docker Compose stack, deployed and managed via GitOps rather than by hand through a web UI, by [Komodo](https://github.com/moghtech/komodo). Komodo pulls each compose file directly from this repo and redeploys a stack within 5 minutes of a commit that changes it. There's no build system, CI pipeline, or test suite; a compose file in this repo *is* the deployment. New image versions arrive as pull requests from a self-hosted [Renovate](https://docs.renovatebot.com/) (see Architecture); merging one deploys it.
 
 ## Layout
 
@@ -32,6 +32,7 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
   - Docker `secrets:` block pointing at a file on the host, e.g. `/home/nelson/containers/traefik/cf_api_token.txt` (used by traefik, nextcloud)
   - `env_file:` pointing at a file on the host, e.g. `/home/nelson/containers/mealie/.env` (used when the upstream image expects env vars)
 - **Image versions:** pinned to explicit versions everywhere, e.g. `traefik:v3.0.4`, `postgres:16`, `nextcloud:31-apache`. `ghcr.io/vert-sh/vert` intentionally stays on `latest` because it publishes no versioned tags. Stacks built from a local `Dockerfile` (`build: .`) pin their base image and packages there instead, and tag the image with the version, e.g. `ansible-control:14.4.0` (the `ansible` package version). Under Komodo they also need `pull_policy: build`, since Komodo runs `docker compose pull` first and would fail trying to pull the local tag from Docker Hub.
+- **Version updates:** the [`renovate`](stacks/nelson-nuc/renovate) stack runs Renovate once a week (Komodo procedure "Renovate Weekly", Saturdays 07:00 Pacific) as the GitHub App `nph-homelab-renovate`. It opens one PR per update (at most 5 open; the rest wait on the Dependency Dashboard issue), never automerges, and adds back-up and migration notes to PRs for stateful apps. The rules, including what is pinned or excluded on purpose and why, are in [`renovate.json`](renovate.json); change a version policy there, not by hand-bumping. Closing a PR ignores that exact version (a whole major, for a major PR); to skip a version for good, exclude it in `renovate.json`. Locally built images follow their upstream: a PR changes the Dockerfile's `FROM` and the compose tag together.
 - **Volumes:** named Docker volumes for stateful data; bind mounts under `/home/nelson/containers/<stack>/` on nelson-nuc, `/srv/<stack>/` on quark-vm, and `/home/kirk/containers/<stack>/` on kirks-bar.
 - **Timezone:** every container sets `TZ=America/Los_Angeles` in its `environment` block.
 - **Database backups:** a nightly job on each host (00:30, the [ansible repo](https://github.com/nph4/homelab-ansible)'s `db-backup.yml`) dumps every container labeled `homelab.backup.postgres=true` (`pg_dumpall`), `homelab.backup.mysql=true` (`mariadb-dump`) or `homelab.backup.sqlite=<container paths, comma-separated>` (SQLite online backup), and archives directories labeled `homelab.backup.files=<container paths>`, to `/mnt/nas/backups/db/<host>/<date>/`, keeping 14 days. It runs before CrashPlan's 03:00 scan of the NAS, so the dumps also go offsite. Files apps keep next to their databases (uploads, images, documents) are only covered where a stack sets `homelab.backup.files` (currently just bookstack). The log is `/var/log/db-backup.log` on each host.
@@ -60,6 +61,7 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 | `it-tools` | Self-hosted collection of developer utilities |
 | `vert` | File format converter |
 | `ansible` | Persistent Ansible control container with a browser-based terminal (`ttyd`) into it |
+| `renovate` | Weekly run-once Renovate: opens version-update PRs on this repo (rules in `renovate.json`) |
 | `days-since-incident` | Small custom-built "days since last incident" counter |
 | `bookstack` | Documentation wiki (`docs.local.nelsonhickman.com`), including what lives outside this repo |
 | `auth` | SSO: Authelia (login portal, forward-auth, OIDC provider for Immich, BookStack, Komodo, Proxmox, Paperless, Mealie, AdventureLog, Audiobookshelf, Wallos, Homebox and Reactive Resume) and LLDAP (user directory; LDAPS for Jellyfin through Traefik's `:636`) |
@@ -101,4 +103,4 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 ## Long-Term TODO
 - Implement an authentication suite (in progress: Authelia + LLDAP, see the SSO bullet above)
 - Set-up log shipping for items not in docker
-- Setup full-blown Gitops, CI/CD pipeline
+- Setup full-blown Gitops, CI/CD pipeline (in progress: update PRs from Renovate are live; PR checks next. BookStack *Projects → CI/CD: automated update PRs*)
