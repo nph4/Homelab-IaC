@@ -4,6 +4,7 @@
   "extends": ["config:recommended"],
   "timezone": "America/Los_Angeles",
   "labels": ["dependencies"],
+  "assignees": ["nph4"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 0,
   "automerge": false,
