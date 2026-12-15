@@ -27,7 +27,7 @@ services:
       - pihole-etc:/etc/pihole
 
   nebula-sync:
-    image: lovelaze/nebula-sync:v0.11.2
+    image: lovelaze/nebula-sync:v0.11.3
     container_name: nebula-sync
     restart: unless-stopped
     depends_on:
