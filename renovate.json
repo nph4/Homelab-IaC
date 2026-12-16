@@ -1,10 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Self-hosted Renovate (stacks/nelson-nuc/renovate), run daily by Komodo. BookStack: Projects → CI/CD: automated update PRs.",
-  "extends": ["config:recommended"],
+  "description": "Self-hosted Renovate (stacks/nelson-nuc/renovate), run daily by Komodo. BookStack: Projects \u2192 CI/CD: automated update PRs.",
+  "extends": [
+    "config:recommended"
+  ],
   "timezone": "America/Los_Angeles",
-  "labels": ["dependencies"],
-  "assignees": ["nph4"],
+  "labels": [
+    "dependencies"
+  ],
+  "assignees": [
+    "nph4"
+  ],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 0,
   "automerge": false,
@@ -20,24 +26,36 @@
     {
       "description": "auth: the locally built authelia tag follows authelia/Dockerfile's FROM",
       "customType": "regex",
-      "managerFilePatterns": ["/^stacks/nelson-nuc/auth/docker-compose\\.yml$/"],
-      "matchStrings": ["image:\\s*authelia:(?<currentValue>\\S+)"],
+      "managerFilePatterns": [
+        "/^stacks/nelson-nuc/auth/docker-compose\\.yml$/"
+      ],
+      "matchStrings": [
+        "image:\\s*authelia:(?<currentValue>\\S+)"
+      ],
       "depNameTemplate": "authelia/authelia",
       "datasourceTemplate": "docker"
     },
     {
       "description": "dashy: the locally built dashy tag follows the Dockerfile's FROM",
       "customType": "regex",
-      "managerFilePatterns": ["/^stacks/nelson-nuc/dashy/docker-compose\\.yml$/"],
-      "matchStrings": ["image:\\s*dashy:(?<currentValue>\\S+)"],
+      "managerFilePatterns": [
+        "/^stacks/nelson-nuc/dashy/docker-compose\\.yml$/"
+      ],
+      "matchStrings": [
+        "image:\\s*dashy:(?<currentValue>\\S+)"
+      ],
       "depNameTemplate": "lissy93/dashy",
       "datasourceTemplate": "docker"
     },
     {
       "description": "renovate: the locally built homelab-renovate tag follows the Dockerfile's FROM",
       "customType": "regex",
-      "managerFilePatterns": ["/^stacks/nelson-nuc/renovate/docker-compose\\.yml$/"],
-      "matchStrings": ["image:\\s*homelab-renovate:(?<currentValue>\\S+)"],
+      "managerFilePatterns": [
+        "/^stacks/nelson-nuc/renovate/docker-compose\\.yml$/"
+      ],
+      "matchStrings": [
+        "image:\\s*homelab-renovate:(?<currentValue>\\S+)"
+      ],
       "depNameTemplate": "ghcr.io/renovatebot/renovate",
       "datasourceTemplate": "docker"
     },
@@ -59,39 +77,61 @@
   "packageRules": [
     {
       "description": "Shared base images: one PR per stack, so e.g. three Postgres majors are never one merge",
-      "matchPackageNames": ["postgres", "postgis/postgis", "redis", "mariadb", "python"],
+      "matchPackageNames": [
+        "postgres",
+        "postgis/postgis",
+        "redis",
+        "mariadb",
+        "python"
+      ],
       "additionalBranchPrefix": "{{parentDir}}-",
       "commitMessageSuffix": "({{parentDir}})"
     },
     {
       "description": "Immich server and machine learning share a version: one PR",
-      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ],
       "groupName": "immich"
     },
     {
       "description": "Immich's database image is changed only when an Immich release says so",
-      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "matchPackageNames": [
+        "ghcr.io/immich-app/postgres"
+      ],
       "enabled": false
     },
     {
       "description": "dozzle and its agents (three hosts) move together",
-      "matchPackageNames": ["amir20/dozzle"],
+      "matchPackageNames": [
+        "amir20/dozzle"
+      ],
       "groupName": "dozzle"
     },
     {
       "description": "linuxserver tags: <version>-ls<build>; the suffix is required, or stray old tags (calibre-web 5.33.2) match",
-      "matchPackageNames": ["lscr.io/linuxserver/calibre-web", "lscr.io/linuxserver/bookstack"],
+      "matchPackageNames": [
+        "lscr.io/linuxserver/calibre-web",
+        "lscr.io/linuxserver/bookstack"
+      ],
       "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-ls(?<build>\\d+)$"
     },
     {
       "description": "it-tools tags are <date>-<commit>",
-      "matchPackageNames": ["corentinth/it-tools"],
+      "matchPackageNames": [
+        "corentinth/it-tools"
+      ],
       "versioning": "loose"
     },
     {
       "description": "Renovate itself releases several times a week: offer it once a month",
-      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
-      "schedule": ["* * 1-7 * *"]
+      "matchPackageNames": [
+        "ghcr.io/renovatebot/renovate"
+      ],
+      "schedule": [
+        "* * 1-7 * *"
+      ]
     },
     {
       "description": "Stateful apps: back up before merging",
@@ -122,32 +162,54 @@
     },
     {
       "description": "Postgres majors need a dump and restore",
-      "matchPackageNames": ["postgres", "postgis/postgis"],
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["needs-migration"],
+      "matchPackageNames": [
+        "postgres",
+        "postgis/postgis"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "needs-migration"
+      ],
       "prBodyNotes": [
         "**Postgres major:** the data directory is not upgraded in place. Dump, switch, restore; don't just merge."
       ]
     },
     {
       "description": "Nextcloud upgrades one major at a time",
-      "matchPackageNames": ["nextcloud"],
-      "matchUpdateTypes": ["major"],
-      "prBodyNotes": ["**Nextcloud major:** only one major at a time; skipping a major is unsupported."]
+      "matchPackageNames": [
+        "nextcloud"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "prBodyNotes": [
+        "**Nextcloud major:** only one major at a time; skipping a major is unsupported."
+      ]
     },
     {
       "description": "Jellyfin runs the family TV",
-      "matchPackageNames": ["docker.io/linuxserver/jellyfin"],
-      "addLabels": ["household-window"],
-      "prBodyNotes": ["**Jellyfin (family TV):** merge only in a household window, when nobody is watching."]
+      "matchPackageNames": [
+        "docker.io/linuxserver/jellyfin"
+      ],
+      "addLabels": [
+        "household-window"
+      ],
+      "prBodyNotes": [
+        "**Jellyfin (family TV):** merge only in a household window, when nobody is watching."
+      ]
     },
     {
       "description": "calibre-web: its registry holds stray v5.x-ls1 tags; the real ones never start with v. Kobo sync is the thing upgrades break, so every PR carries a reminder to test it (docs/history.md).",
-      "matchPackageNames": ["lscr.io/linuxserver/calibre-web"],
+      "matchPackageNames": [
+        "lscr.io/linuxserver/calibre-web"
+      ],
       "allowedVersions": "!/^v/",
       "prBodyNotes": [
         "**calibre-web:** test Kobo sync before keeping this, and cold-back up `app.db` and `metadata.db` first (docs/history.md)."
       ]
     }
-  ]
+  ],
+  "notARealOption": true
 }

@@ -1,6 +1,7 @@
 version: "3.8"
 
 services:
+  broken: [
   vert:
     # No release tags upstream; sha-<commit> tags are immutable. Bump by picking a newer sha- tag.
     image: ghcr.io/vert-sh/vert:sha-257bcb3
