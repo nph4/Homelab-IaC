@@ -60,12 +60,14 @@ jobs:
         run: .github/scripts/check-compose.sh
 
       - name: Image tags exist (changed files)
+        # Run every check even if an earlier one failed, so one PR shows all its problems.
+        if: ${{ !cancelled() && steps.changed.outcome == 'success' }}
         run: |
           mapfile -t files < <(grep -E '(^|/)(docker-compose\.yml|Dockerfile)$' "$RUNNER_TEMP/changed.txt" || true)
           .github/scripts/check-images.sh "${files[@]}"
 
       - name: renovate.json (strict)
-        if: steps.changed.outputs.renovate == 'true'
+        if: ${{ !cancelled() && steps.changed.outputs.renovate == 'true' }}
         run: |
           # Same Renovate version as the real runs (the renovate stack's base image).
           img=$(awk 'toupper($1) == "FROM" { print $2; exit }' stacks/nelson-nuc/renovate/Dockerfile)
