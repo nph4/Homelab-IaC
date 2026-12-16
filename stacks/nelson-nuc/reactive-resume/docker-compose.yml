@@ -22,28 +22,12 @@ services:
       timeout: 5s
       retries: 5
 
-  chrome:
-    image: ghcr.io/browserless/chromium:v2.18.0
-    container_name: reactive-resume-chrome
-    restart: unless-stopped
-    networks:
-      - internal
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    environment:
-      TZ: America/Los_Angeles
-      TIMEOUT: 10000
-      CONCURRENT: 10
-      EXIT_ON_HEALTH_FAILURE: "true"
-      PRE_REQUEST_HEALTH_CHECK: "true"
-
   app:
     image: amruthpillai/reactive-resume:v5.3.2
     container_name: reactive-resume
     restart: unless-stopped
     depends_on:
       - postgres
-      - chrome
     networks:
       - internal
       - proxy
@@ -59,7 +43,8 @@ services:
 
       APP_URL: https://resume.local.nelsonhickman.com
 
-      PRINTER_ENDPOINT: ws://chrome:3000
+      # No printer service: since v5.3.x PDFs are rendered in-app (@react-pdf/renderer), so the
+      # browserless/chromium container and PRINTER_ENDPOINT were dropped (2026-12-16).
 
       # SSO through Authelia (client `reactive-resume`); OAUTH_CLIENT_SECRET comes from the .env file.
       # Callback: ${APP_URL}/api/auth/callback/custom (v5.2.8+; it was /api/auth/oauth2/callback/custom). Existing accounts link by email (better-auth,
