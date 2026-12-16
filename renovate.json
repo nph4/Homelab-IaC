@@ -142,11 +142,11 @@
       "prBodyNotes": ["**Jellyfin (family TV):** merge only in a household window, when nobody is watching."]
     },
     {
-      "description": "calibre-web is pinned at 0.6.26 on purpose: 0.6.27 broke Kobo sync (docs/history.md), so every 0.6.27 build is excluded and 0.6.28 is the next PR. Its registry also holds stray v5.x-ls1 tags; the real ones never start with v. (RE2: no lookahead, hence the negated pattern)",
+      "description": "calibre-web: its registry holds stray v5.x-ls1 tags; the real ones never start with v. Kobo sync is the thing upgrades break, so every PR carries a reminder to test it (docs/history.md).",
       "matchPackageNames": ["lscr.io/linuxserver/calibre-web"],
-      "allowedVersions": "!/^(v|0\\.6\\.27-)/",
+      "allowedVersions": "!/^v/",
       "prBodyNotes": [
-        "**calibre-web:** pinned at 0.6.26 because 0.6.27 broke Kobo sync (docs/history.md). Test Kobo sync before keeping this."
+        "**calibre-web:** test Kobo sync before keeping this, and cold-back up `app.db` and `metadata.db` first (docs/history.md)."
       ]
     }
   ]
