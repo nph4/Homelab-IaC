@@ -8,6 +8,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # The full `ansible` package, not bare ansible-core: the playbooks need ansible.posix and community.docker
-RUN pip install --no-cache-dir ansible==14.4.0
+RUN pip install --no-cache-dir ansible==14.7.0
 
 WORKDIR /ansible
