@@ -1,0 +1,77 @@
+name: CI
+
+# Phase 3 of the CI/CD project (BookStack: Projects → CI/CD: automated update PRs).
+# Checks only what can be checked off the hosts: compose validity, Komodo's
+# host-path rule, that changed image tags exist, and renovate.json. Migrations
+# and app behaviour stay a manual review.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in step with the compose Periphery runs on the hosts
+  # (`docker exec <periphery> docker compose version`), not with compose's
+  # latest release: CI should accept exactly what a deploy accepts.
+  COMPOSE_VERSION: v5.5.0
+  COMPOSE_SHA256: c57ab918abd5b05ca7e7d0f275875dd1330a695074f309dc9eab1b49efafcd4b
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Docker Compose ${{ env.COMPOSE_VERSION }}
+        run: |
+          mkdir -p ~/.docker/cli-plugins
+          curl -fsSL -o ~/.docker/cli-plugins/docker-compose \
+            "https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-linux-x86_64"
+          echo "${COMPOSE_SHA256}  $HOME/.docker/cli-plugins/docker-compose" | sha256sum -c -
+          chmod +x ~/.docker/cli-plugins/docker-compose
+          docker compose version
+
+      - name: Changed files
+        id: changed
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$(git rev-parse HEAD~1)
+          fi
+          git diff --name-only "$BASE"...HEAD > "$RUNNER_TEMP/changed.txt"
+          echo "Changed since $BASE:"; cat "$RUNNER_TEMP/changed.txt"
+          if grep -qx 'renovate.json' "$RUNNER_TEMP/changed.txt"; then
+            echo "renovate=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compose config and host paths (all stacks)
+        run: .github/scripts/check-compose.sh
+
+      - name: Image tags exist (changed files)
+        # Run every check even if an earlier one failed, so one PR shows all its problems.
+        if: ${{ !cancelled() && steps.changed.outcome == 'success' }}
+        run: |
+          mapfile -t files < <(grep -E '(^|/)(docker-compose\.yml|Dockerfile)$' "$RUNNER_TEMP/changed.txt" || true)
+          .github/scripts/check-images.sh "${files[@]}"
+
+      - name: renovate.json (strict)
+        if: ${{ !cancelled() && steps.changed.outputs.renovate == 'true' }}
+        run: |
+          # Same Renovate version as the real runs (the renovate stack's base image).
+          img=$(awk 'toupper($1) == "FROM" { print $2; exit }' stacks/nelson-nuc/renovate/Dockerfile)
+          echo "Validating with $img"
+          docker run --rm --entrypoint renovate-config-validator \
+            -v "$PWD/renovate.json:/usr/src/app/renovate.json:ro" \
+            "$img" --strict renovate.json
