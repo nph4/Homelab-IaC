@@ -1,6 +1,6 @@
 # Homelab-IaC
 
-Infrastructure-as-Code for my homelab. Every service runs as a Docker Compose stack, deployed and managed via GitOps rather than by hand through a web UI, by [Komodo](https://github.com/moghtech/komodo). Komodo pulls each compose file directly from this repo and redeploys a stack within 5 minutes of a commit that changes it. There's no build system, CI pipeline, or test suite; a compose file in this repo *is* the deployment. New image versions arrive as pull requests from a self-hosted [Renovate](https://docs.renovatebot.com/) (see Architecture); merging one deploys it.
+Infrastructure-as-Code for my homelab. Every service runs as a Docker Compose stack, deployed and managed via GitOps rather than by hand through a web UI, by [Komodo](https://github.com/moghtech/komodo). Komodo pulls each compose file directly from this repo and redeploys a stack within 5 minutes of a commit that changes it. There's no build system or test suite; a compose file in this repo *is* the deployment. A GitHub Actions workflow ([`ci.yml`](.github/workflows/ci.yml)) checks every PR and push to `main`: compose validity with the compose version Periphery runs, absolute `env_file:`/`secrets:` paths under a folder Periphery can read on that host, that changed image tags exist, and `renovate.json` when it changes. New image versions arrive as pull requests from a self-hosted [Renovate](https://docs.renovatebot.com/) (see Architecture); merging one deploys it.
 
 ## Layout
 
