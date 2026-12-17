@@ -2,7 +2,7 @@
 # (nvenc) inlined. Upgrade by bumping all three Immich tags together after reading the release notes.
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.3.5
+    image: ghcr.io/immich-app/immich-server:v3.4.3
     container_name: immich_server
     restart: unless-stopped
 
@@ -42,7 +42,7 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.3.5-cuda
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda
     container_name: immich_machine_learning
     restart: unless-stopped
     environment:
