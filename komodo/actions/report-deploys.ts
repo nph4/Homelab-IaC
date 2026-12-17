@@ -109,6 +109,21 @@ type StackResult = { state: "wait" | "done"; lines: Line[]; deployed?: string; n
 
 const tagOf = (img: string) => img.replace(/@sha256:.*/, "").split("/").pop() ?? img;
 
+// One image, two spellings: the container keeps compose's text (`docker.io/valkey/valkey:9@sha256:…`), while
+// Komodo's parsed service drops `docker.io/` and, when a digest is pinned, the tag (`valkey/valkey@sha256:…`).
+// Compare name plus digest when both have one, else name plus tag.
+function parseImage(img: string) {
+  const [ref, digest = ""] = img.split("@");
+  const m = ref.match(/^(.*?)(?::([^:/]+))?$/)!;
+  return { name: m[1].replace(/^docker\.io\//, "").replace(/^library\//, ""), tag: m[2] ?? "", digest };
+}
+function sameImage(a: string, b: string): boolean {
+  const x = parseImage(a), y = parseImage(b);
+  if (x.name !== y.name) return false;
+  if (x.digest && y.digest) return x.digest === y.digest;
+  return (x.tag || "latest") === (y.tag || "latest");
+}
+
 async function checkStack(stack: Types.Stack, mergeSha: string, mergedAt: number, expected: string[],
                           servers: Map<string, string>): Promise<StackResult> {
   const deployed = stack.info?.deployed_hash ?? "";
@@ -154,7 +169,7 @@ async function checkStack(stack: Types.Stack, mergeSha: string, mergedAt: number
     const image: string = c.image ?? ins.Config?.Image ?? "?";
 
     const problems: string[] = [];
-    if (s.image && image !== s.image) problems.push(`runs \`${image}\`, compose says \`${s.image}\``);
+    if (s.image && !sameImage(image, s.image)) problems.push(`runs \`${image}\`, compose says \`${s.image}\``);
     const oneShotDone = st.Status === "exited" && st.ExitCode === 0 && (policy === "no" || policy === "");
     if (st.Status !== "running" && !oneShotDone) problems.push(`state ${st.Status}${st.ExitCode ? ` (exit ${st.ExitCode})` : ""}`);
     if (health === "unhealthy") problems.push("unhealthy");
@@ -179,7 +194,7 @@ async function checkStack(stack: Types.Stack, mergeSha: string, mergedAt: number
   const running = services.map((s) => s.container?.image ?? "");
   for (let img of expected) {
     if (BREAK_TAG) img = img.replace(/:([^:@/]+)$/, ":$1-does-not-exist");
-    if (running.includes(img)) continue;
+    if (running.some((r) => sameImage(r, img))) continue;
     if (relation === "ahead") { note = `deployed at a later commit, \`${deployed}\`; the PR's image may have been replaced since`; continue; }
     lines.push({ stack: stack.name, service: "-", ok: false, text: `the PR set \`${img}\`, but no service runs it` });
   }
