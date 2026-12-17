@@ -9,6 +9,9 @@ stacks/
   nelson-nuc/   # Intel NUC, primary host — most services live here
   quark-vm/     # Proxmox VM (192.168.88.42, Tailscale IP 100.76.105.3) — paperless, crashplan, pihole, dozzle-agent
   kirks-bar/    # OptiPlex 7040 + Quadro P1000 (192.168.88.23, Tailscale IP 100.110.243.115), GPU host — jellyfin, immich, dozzle-agent
+komodo/
+  actions/      # source of Komodo Actions (Komodo keeps its own copy; push changes with UpdateAction)
+.github/        # CI workflow and its check scripts
 ```
 
 Each subdirectory under `stacks/<host>/` is one GitOps stack: a `docker-compose.yml`, plus (where needed) a `.env-example` and/or `secrets/*-example` file documenting what real values are expected. Actual secrets and `.env` files are never committed — they live directly on the host at an absolute path the compose file references. Every stack is deployed by Komodo.
