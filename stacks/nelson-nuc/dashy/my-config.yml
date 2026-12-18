@@ -144,8 +144,11 @@ sections:
     url: https://ansible.local.nelsonhickman.com
     target: newtab
     statusCheck: true
-    # Needs TOTP, so no credential can pass: 302 to the portal shows Traefik and Authelia answer, not ttyd
-    statusCheckAcceptCodes: '302'
+    # Needs TOTP, so no credential can pass: a 200 from the Authelia portal shows Traefik and Authelia answer, not ttyd.
+    # Authelia answers non-HTML requests with 401, and Dashy always follows redirects (maxRedirects=0 becomes 5),
+    # so ask for HTML to get the 302 and land on the portal.
+    statusCheckHeaders:
+      Accept: text/html
     id: 16_600_ansibletermin
   - title: Wallos
     description: Personal subscription and expense tracker
