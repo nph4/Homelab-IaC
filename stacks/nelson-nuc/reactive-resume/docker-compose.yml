@@ -46,8 +46,8 @@ services:
       # Both forms: Node may report the IPv4-mapped address (the calibre-web lesson, docs/history.md).
       TRUSTED_PROXIES: "172.29.0.5,::ffff:172.29.0.5"
 
-      # No printer service: since v5.3.x PDFs are rendered in-app (@react-pdf/renderer), so the
-      # browserless/chromium container and PRINTER_ENDPOINT were dropped (2026-12-16).
+      # No printer service: PDFs are rendered in-app (v5.3.x @react-pdf/renderer, v6 its own Forme
+      # engine), so the browserless/chromium container and PRINTER_ENDPOINT were dropped (2026-12-16).
 
       # SSO through Authelia (client `reactive-resume`); OAUTH_CLIENT_SECRET comes from the .env file.
       # Callback: ${APP_URL}/api/auth/callback/custom (v5.2.8+; it was /api/auth/oauth2/callback/custom). Existing accounts link by email (better-auth,

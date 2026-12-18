@@ -15,7 +15,9 @@ services:
     # Authelia trusts as internal.
     # The proxy address is pinned (2026-12-12) for calibre-web's reverse-proxy
     # header login, which trusts one source IP. That was rolled back the same day
-    # (see docs/history.md); the pin is kept for a retry and is otherwise harmless.
+    # (see docs/history.md); the pin is kept for a retry.
+    # Reactive Resume v6 depends on it (2026-12-18): its TRUSTED_PROXIES lists this
+    # address, so changing it means changing reactive-resume's compose too.
     networks:
       proxy:
         gw_priority: 1
