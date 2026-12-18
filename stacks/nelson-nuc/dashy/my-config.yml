@@ -239,6 +239,13 @@ sections:
     target: newtab
     statusCheck: true
     id: 3_1568_quarks
+  - title: JetKVM
+    description: KVM over IP
+    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/jetkvm.svg
+    url: http://jetkvm.lan
+    target: newtab
+    statusCheck: true
+    id: 4_1568_jetkvm
 - name: Internet
   displayData:
     sortBy: default
