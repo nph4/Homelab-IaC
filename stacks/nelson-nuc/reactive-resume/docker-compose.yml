@@ -42,6 +42,9 @@ services:
       NODE_ENV: production
 
       APP_URL: https://resume.local.nelsonhickman.com
+      # v6+: trust X-Forwarded-For only from Traefik (its `proxy` address is pinned in the traefik stack).
+      # Both forms: Node may report the IPv4-mapped address (the calibre-web lesson, docs/history.md).
+      TRUSTED_PROXIES: "172.29.0.5,::ffff:172.29.0.5"
 
       # No printer service: since v5.3.x PDFs are rendered in-app (@react-pdf/renderer), so the
       # browserless/chromium container and PRINTER_ENDPOINT were dropped (2026-12-16).
