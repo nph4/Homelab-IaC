@@ -47,6 +47,10 @@ services:
     restart: unless-stopped
     environment:
       TZ: "America/Los_Angeles"
+      # TODO (2026-12-19): v4 defaults to the newer `v2` model exports. Kept on the original ones so the v4
+      # upgrade didn't change models too; Renovate doesn't track this. Before switching, check whether
+      # smart search and faces need re-running.
+      MACHINE_LEARNING_MODEL_REVISION: main
     # Smart search and face recognition on the same GPU as Jellyfin; models unload after 5 min idle
     deploy:
       resources:
