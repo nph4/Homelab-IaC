@@ -38,6 +38,8 @@ services:
       - "8010:8000"
     environment:
       TZ: America/Los_Angeles
+      # Required since v3: without it Paperless silently starts on an empty SQLite database
+      PAPERLESS_DBENGINE: postgresql
       PAPERLESS_DBHOST: db
       PAPERLESS_DBNAME: paperless
       PAPERLESS_DBUSER: paperless
@@ -47,6 +49,9 @@ services:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_TIME_ZONE: America/Los_Angeles
       PAPERLESS_URL: https://paperless.local.nelsonhickman.com
+      # Traefik's requests arrive from this stack's network gateway (published port), so v3's login rate
+      # limiting needs it to read the real client IP. Check it if the network is ever recreated.
+      PAPERLESS_TRUSTED_PROXIES: 172.19.0.1
 
       PAPERLESS_CONSUMPTION_DIR: /usr/src/paperless/consume
       PAPERLESS_EXPORT_DIR: /usr/src/paperless/export
