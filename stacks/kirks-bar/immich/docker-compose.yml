@@ -47,9 +47,9 @@ services:
     restart: unless-stopped
     environment:
       TZ: "America/Los_Angeles"
-      # TODO (2026-12-19): v4 defaults to the newer `v2` model exports. Kept on the original ones so the v4
-      # upgrade didn't change models too; Renovate doesn't track this. Before switching, check whether
-      # smart search and faces need re-running.
+      # v4 defaults to the newer `v2` models, but those run out of memory on the 4 GB P1000 (tested 2026-12-19,
+      # docs/history.md). Renovate doesn't track this: retest after a GPU change or if Immich cuts v2's memory use.
+      # Switching also means re-running Smart Search on all photos.
       MACHINE_LEARNING_MODEL_REVISION: main
     # Smart search and face recognition on the same GPU as Jellyfin; models unload after 5 min idle
     deploy:
