@@ -1,6 +1,6 @@
 # Ansible control node for github.com/nph4/ansible. Replaces peco602/ansible-linux-docker, which was stuck on
 # Python 3.8 and so on ansible-core 2.13 (too old for deb822_repository and for Ubuntu 26.04 hosts).
-FROM python:3.14.7-slim-trixie
+FROM python:3.15.3-slim-trixie
 
 # ssh for managed hosts, git to pull the playbook repo cloned into /ansible
 RUN apt-get update \
