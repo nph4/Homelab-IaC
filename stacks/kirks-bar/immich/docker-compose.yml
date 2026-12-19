@@ -2,7 +2,7 @@
 # (nvenc) inlined. Upgrade by bumping all three Immich tags together after reading the release notes.
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.3
+    image: ghcr.io/immich-app/immich-server:v4.0.0
     container_name: immich_server
     restart: unless-stopped
 
@@ -42,11 +42,15 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-cuda
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0-cuda
     container_name: immich_machine_learning
     restart: unless-stopped
     environment:
       TZ: "America/Los_Angeles"
+      # TODO (2026-12-19): v4 defaults to the newer `v2` model exports. Kept on the original ones so the v4
+      # upgrade didn't change models too; Renovate doesn't track this. Before switching, check whether
+      # smart search and faces need re-running.
+      MACHINE_LEARNING_MODEL_REVISION: main
     # Smart search and face recognition on the same GPU as Jellyfin; models unload after 5 min idle
     deploy:
       resources:
