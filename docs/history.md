@@ -821,3 +821,12 @@ Five PRs (#35–#39), all merged and verified. Times Pacific. ghcr.io rate-limit
 
   Faces or OCR is the heavy part; not separated. Faces would carry over (73 of 73 matched the same person), but Smart Search would need re-running on everything (upstream #33286). Don't force face recognition on everything: it could lose the names.
 - Report Deploys commented ✅ on all five. The user confirmed logging in to Wallos, Paperless and Immich, plus Immich search, video and the phone app.
+
+## Renovate batch: Dozzle, Home Assistant, Dashy, calibre-web; MariaDB 13 declined (2026-12-20)
+
+Five PRs (#40–#44), four merged and verified, one closed. Times Pacific.
+- **#40 Dozzle 11.6.3 → 11.6.4:** hub and three agents. The hub logs one `error connecting to agent` when it starts before the nelson-nuc agent, then reconnects about 30 s later.
+- **#41 Home Assistant 2026.12.2 → 2026.12.3:** 18 integrations, 8 Zigbee devices and the database schema unchanged, no warnings or errors after the restart. ZHA's path is still `/dev/zigbee`.
+- **#42 Dashy 4.10.4 → 4.10.7:** 4.10.5 to 4.10.7 have no release notes (read the commits instead). Tested first with the real config. nelson-desktop's Docker has no BuildKit, so `COPY --chmod` fails there: for a local test, `chmod` the file and drop the flag.
+- **#43 calibre-web 0.6.28-ls414 → ls415:** a LinuxServer rebuild; the app and startup files are identical (compared by checksum), only system packages and a few Python libraries changed. Cold backup: `/home/nelson/containers/calibre-web/backup-pre-ls415-20261220-084556/` (nelson-nuc). **Any restart of calibre-web takes it down for a minute or more**, because the `universal-calibre` mod reinstalls Calibre at every start: a cold backup costs that, not the second the copy takes. The user synced the Kobo and opened a book.
+- **#44 MariaDB 11.8.10 → 13.1.2: closed, not merged** (BookStack's database). 13.1 is a rolling release, supported until about March 2027; 11.8 is a long-term release, supported until 2028-06-04. `renovate.json` now limits MariaDB to 11.8.x (`89f7355`; checked with a local dry run: 13.1.2 no longer offered, 11.8.9 → 11.8.10 still is). Renovate won't offer the next long-term release, so that's on BookStack's *Bigger upgrades waiting* list. The upgrade itself wasn't tested.
