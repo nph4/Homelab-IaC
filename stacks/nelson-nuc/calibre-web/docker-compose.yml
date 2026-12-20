@@ -1,6 +1,6 @@
 services:
   calibre-web:
-    image: lscr.io/linuxserver/calibre-web:0.6.28-ls414
+    image: lscr.io/linuxserver/calibre-web:0.6.28-ls415
     container_name: calibre-web
     environment:
       - PUID=1000
