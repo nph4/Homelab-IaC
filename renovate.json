@@ -130,6 +130,11 @@
       ]
     },
     {
+      "description": "MariaDB: stay on the 11.8 long-term release (supported until 2028-06); 12.x and 13.x are mostly rolling releases that last a few months. Move to a newer long-term release by changing this before then.",
+      "matchPackageNames": ["mariadb"],
+      "allowedVersions": "/^11\\.8\\./"
+    },
+    {
       "description": "Nextcloud upgrades one major at a time",
       "matchPackageNames": ["nextcloud"],
       "matchUpdateTypes": ["major"],
