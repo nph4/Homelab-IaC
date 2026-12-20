@@ -33,6 +33,8 @@ services:
       - "traefik.http.services.homeassistant.loadbalancer.server.port=8123"
       # Nightly SQLite backup to the NAS (homelab-ansible playbooks/db-backup.yml)
       - "homelab.backup.sqlite=/config/home-assistant_v2.db,/config/zigbee.db"
+      # ...plus a copy of Home Assistant's own (encrypted) automatic backups, its second location
+      - "homelab.backup.files=/config/backups"
 
 networks:
   proxy:
