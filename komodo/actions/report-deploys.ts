@@ -57,9 +57,22 @@ function appJwt(): string {
   return data + "." + signer.sign(key).toString("base64url");
 }
 
+// GitHub reads are tried up to 3 times on a 5xx (one 503 failed a whole run and alerted Discord, 2026-12-20).
+// Writes are never retried: a comment could be posted twice.
+async function ghFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  for (const waitMs of [5_000, 15_000]) {
+    const res = await fetch(url, init);
+    if (res.status < 500 || (init.method ?? "GET") !== "GET") return res;
+    await res.body?.cancel();
+    console.log(`GitHub GET ${new URL(url).pathname}: ${res.status}, retrying in ${waitMs / 1000} s`);
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+  return fetch(url, init);
+}
+
 let token = "";
 async function gh(path: string, init: RequestInit = {}): Promise<any> {
-  const res = await fetch(`https://api.github.com${path}`, {
+  const res = await ghFetch(`https://api.github.com${path}`, {
     ...init,
     headers: {
       Accept: "application/vnd.github+json",
@@ -74,7 +87,7 @@ async function gh(path: string, init: RequestInit = {}): Promise<any> {
 
 async function login() {
   const jwt = appJwt();
-  const res = await fetch(`https://api.github.com/repos/${REPO}/installation`, {
+  const res = await ghFetch(`https://api.github.com/repos/${REPO}/installation`, {
     headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${jwt}` },
   });
   if (!res.ok) throw new Error(`GitHub installation lookup: ${res.status} ${(await res.text()).slice(0, 300)}`);
