@@ -7,9 +7,6 @@ services:
     container_name: dashy
     restart: unless-stopped
 
-    # MONITORING_BASIC_AUTH for status checks behind Authelia (see dashy-start.sh)
-    env_file: /home/nelson/containers/dashy/.env
-
     environment:
       TZ: America/Los_Angeles
       NODE_ENV: production

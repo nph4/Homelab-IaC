@@ -17,9 +17,8 @@ sections:
     url: https://dozzle.local.nelsonhickman.com/
     target: newtab
     statusCheck: true
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh
-    statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://dozzle:8080/healthcheck
     id: 1_600_dozzle
   - title: Home Assistant
     description: Home automation tool
@@ -55,9 +54,8 @@ sections:
     url: https://kuma.local.nelsonhickman.com
     target: newtab
     statusCheck: true
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh
-    statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://uptime-kuma:3001/
     id: 6_600_uptimekuma
   - title: Crashplan
     description: Code 42's backup utility
@@ -80,9 +78,8 @@ sections:
     url: https://it-tools.local.nelsonhickman.com
     target: newtab
     statusCheck: true
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh
-    statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://it-tools:80/
     id: 9_600_ittools
   - title: Calibre Web
     description: web based e-reader
@@ -90,20 +87,16 @@ sections:
     url: https://calibre.local.nelsonhickman.com
     target: newtab
     statusCheck: true
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh.
-    # /login answers 200 directly (uptime-kuma has no calibre-web account).
-    statusCheckUrl: https://calibre.local.nelsonhickman.com/login
-    statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://calibre-web:8083/login
     id: 10_600_calibreweb
   - title: Vert
     description: Self-hosted file converter
     icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/vert.svg
     url: https://vert.local.nelsonhickman.com
     statusCheck: true
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh
-    statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://vert:80/
     id: 11_600_vert
   - title: Traefik
     description: Reverse proxy and SSL termination
@@ -113,9 +106,9 @@ sections:
     statusCheck: true
     # / is an open 301 to /dashboard/, so check the dashboard itself
     statusCheckUrl: https://traefik-dashboard.local.nelsonhickman.com/dashboard/
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh
+    # Behind Authelia: as for Ansible, a 200 from the login portal shows Traefik and Authelia answer, not the dashboard
     statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+      Accept: text/html
     id: 12_600_traefik
   - title: Nextcloud
     description: Self-hosted file sync and collaboration platform
@@ -163,9 +156,8 @@ sections:
     url: https://days-since.local.nelsonhickman.com
     target: newtab
     statusCheck: true
-    # Monitoring account through Authelia; filled in at startup by dashy-start.sh
-    statusCheckHeaders:
-      Authorization: Basic __MONITORING_BASIC_AUTH__
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://days-since-incident:5000/
     id: 18_600_dayssinceinc
   - title: AdventureLog
     description: Self-hosted travel and adventure logging
