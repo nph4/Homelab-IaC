@@ -4,6 +4,9 @@ services:
     container_name: audiobookshelf
     environment:
       - TZ=America/Los_Angeles
+    env_file:
+      # JWT_SECRET_KEY: signs every login token; overrides the key stored in the database
+      - /home/nelson/containers/audiobookshelf/.env
     volumes:
       - /home/nelson/containers/audiobookshelf/config:/config
       - /home/nelson/containers/audiobookshelf/metadata:/metadata
