@@ -1,6 +1,6 @@
 services:
   audiobookshelf:
-    image: advplyr/audiobookshelf:2.39.0
+    image: advplyr/audiobookshelf:3.0.0
     container_name: audiobookshelf
     environment:
       - TZ=America/Los_Angeles
