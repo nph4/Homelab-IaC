@@ -135,6 +135,11 @@
       "allowedVersions": "/^11\\.8\\./"
     },
     {
+      "description": "PostGIS (AdventureLog): stay on Postgres 16, what AdventureLog's own compose file uses; 16 is supported until 2028-11. A major needs a dump and restore into a new volume. Move together with upstream, by changing this.",
+      "matchPackageNames": ["postgis/postgis"],
+      "allowedVersions": "/^16-/"
+    },
+    {
       "description": "Nextcloud upgrades one major at a time",
       "matchPackageNames": ["nextcloud"],
       "matchUpdateTypes": ["major"],
