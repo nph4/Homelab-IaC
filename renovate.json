@@ -140,6 +140,11 @@
       "allowedVersions": "/^16-/"
     },
     {
+      "description": "Plain Postgres (Nextcloud, Paperless, Reactive Resume): stay on 16, supported until 2028-11. A major needs a dump and restore into a new volume (BookStack: Bigger upgrades waiting). Move by changing this before then.",
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "/^16([.-]|$)/"
+    },
+    {
       "description": "Nextcloud upgrades one major at a time",
       "matchPackageNames": ["nextcloud"],
       "matchUpdateTypes": ["major"],
