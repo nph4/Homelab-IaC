@@ -860,3 +860,13 @@ Five PRs (#45–#49): three merged and verified, one closed, one waiting. Times 
 - **#48 Nextcloud 32.0.15 → 35.0.4: not merged.** The image refuses to skip majors, so Nextcloud would stay down. 32 is out of support since 2026-09-30. Plan (BookStack backlog page): back up, rehearse 33 → 34 → 35 on a copy, then one PR per major.
 - **#49 PostGIS 16 → 17 (AdventureLog): closed.** A Postgres major needs a dump and restore, and AdventureLog's own compose file uses 16 (supported until 2028-11). `renovate.json` keeps PostGIS on 16 (`de3afdc`, dry-run checked); the move off 16 for all four databases is on BookStack's *Bigger upgrades waiting*.
 - **New:** BookStack *Projects → Backlog: small follow-ups* (page 28) collects loose ends; `CLAUDE.md` points there (`e41ecc5`).
+
+## Nextcloud 32 → 33 → 34 → 35 in one morning (2026-12-21)
+
+32.0.15 → 33.0.12 (PR #50, live 09:16) → 34.0.7 (#51, 09:31) → 35.0.4 (#48, 09:41), times Pacific. PHP 8.3 → 8.5, Postgres stays on 16. The user checked the web apps, a document in Office and the desktop sync client after 33 and again after 34.
+- **Rehearsed first** on a copy restored from the backup, on an `internal:` network, through all three majors: under 40 s each, integrity check clean, app pages `200`, 230 user files byte-identical. With no app store on that network, the entrypoint disables apps that need a new version (Notes, Office); loading the release tarballs into `custom_apps` tested those too. On live, all apps updated by themselves.
+- **Backups:** `/home/nelson/containers/nextcloud/backups/pre-{33,34,35}-20261221-*` on nelson-nuc (database dump, restore-tested, plus a tar of `nextcloud-data`; 20–25 s of maintenance mode each). They were taken in maintenance mode, so the `config.php` inside has `maintenance => true`: a restored copy answers `503` until `occ maintenance:mode --off`.
+- **After each major:** `occ db:add-missing-indices` (done). Office's built-in server takes about 20 s on its first request, so `occ richdocuments:activate-config` fails right after a deploy and passes on a retry.
+- **`oc_filecache` fell from 2,125 to 493 rows on 34. Not data loss:** previews moved to their own table, `oc_previews`.
+- **35 prints "The database schema does not match".** Two of the five lines are upstream false alarms (nextcloud/server #64505); the other three are older Mail differences that were already on live, including a missing `pgp_mime` column (BookStack backlog page). 33's `serverid` setting is optional on a single server.
+- **Refreshing #48 took one extra Renovate run** (`RunProcedure` "Renovate Daily"), which also opened #52 and #53 (Postgres 16 → 19 for Nextcloud and Paperless). Those need a dump and restore, and must not simply be merged.
