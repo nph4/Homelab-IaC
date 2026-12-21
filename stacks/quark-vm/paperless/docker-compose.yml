@@ -11,7 +11,7 @@ services:
       - /srv/paperless/redis:/data
 
   db:
-    image: postgres:16
+    image: postgres:19
     container_name: paperless-postgres
     restart: unless-stopped
     environment:
