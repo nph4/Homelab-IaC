@@ -4,6 +4,7 @@ Standing rules for working in this repo. Keep this file short: it's loaded into 
 
 - **[`README.md`](README.md)** is the source of truth: architecture, conventions, service inventory, adding a service, SSO.
 - **BookStack** (`https://docs.local.nelsonhickman.com`, book *Exceptions (not in Git)*, plus *Runbooks* and *Projects*) holds everything outside Git: hosts, DNS, Cloudflare, secrets locations, Komodo's app config, in-app settings, workstations, the router. **New outside-Git state goes there.** API token on the workstation at `~/.bookstack-creds` (`ID=`/`SECRET=`, header `Authorization: Token <id>:<secret>`; expires about 2027-01-03).
+- **Loose ends** (a follow-up, cleanup or later check that isn't done in the session) go on BookStack *Projects → Backlog: small follow-ups* (page 28), with the date and enough context to pick up cold, not only in chat. Move finished ones to its *Done* section.
 - **[`docs/history.md`](docs/history.md)** is the dated log of what broke and why (it was this file until 2026-11-08). Search it when something behaves unexpectedly; **append new history entries there, not here.** Add a line below only for a rule that should change how future work is done.
 
 ## Hosts and access
