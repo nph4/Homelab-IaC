@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   nextcloud-db:
-    image: postgres:16
+    image: postgres:19
     container_name: nextcloud-db
     restart: unless-stopped
     networks:
