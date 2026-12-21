@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   dashy:
-    image: dashy:4.10.7
+    image: dashy:4.10.8
     build: .
     container_name: dashy
     restart: unless-stopped
