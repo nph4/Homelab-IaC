@@ -892,3 +892,13 @@ The 07:00 run aborted on `lscr.io` answering `429` (calibre-web's tag list), as 
 - **No Renovate setting does this** (45.35.2, read in its source): the Docker lookup turns a `429` into a fatal error itself, whatever `abortOnError`/`abortIgnoreStatusCodes` say.
 - **A disabled registry's images look like they have no updates, and Renovate would close their open PRs,** so the fallback also sets `RENOVATE_PRUNE_STALE_BRANCHES=false`. Those PRs don't count towards the limit of 5 that day, so there can be more than 5 open.
 - **Tested** with a fake `renovate` command (8 scenarios), then the fallback with real Renovate and `RENOVATE_DRY_RUN=full`: finished without `lscr.io`, pruning skipped, #60 (an `lscr.io` PR) untouched. The fallback hasn't happened live yet.
+
+## Renovate batch: Dashy, BookStack, Paperless, Immich and its valkey (2026-12-22)
+
+Five PRs (#56–#60), all merged and verified, none with database migrations. Times Pacific.
+- **#59 Dashy 4.10.8 → 4.10.10** (live 08:55): translations only. All 28 status tiles green before and after.
+- **#60 BookStack v26.12.1-ls306 → ls307** (09:00): same app version, newer system packages. Dump, restore-tested: `/mnt/nas/backups/db/nelson-nuc/manual/bookstack-pre-ls307-20261222-085429.sql.gz`.
+- **#57 Paperless 3.6.2 → 3.6.3** (09:00): bug fixes; a search term joined by separators now has to match every part. No index rebuild. Dump, restore-tested: `/mnt/nas/backups/db/quark-vm/manual/paperless-pre-v3.6.3-20261222-085624.dump`.
+- **#58 Immich 4.0.0 → 4.0.1** (09:10): now needs VectorChord 0.4 or newer; the database has 0.4.3 installed (check `pg_extension`, not only the image tag). `immich-plugin-core` loads again (it failed on 4.0.0). Search still runs on the P1000 with the `main` models. Dump, restore-tested: `/home/kirk/containers/immich/backups/pre-v4.0.1-20261222-0859.dump` (kirks-bar).
+- **#56 Immich's valkey digest** (09:15): a rebuild, 9.2.2 before and after. Immich logs `ioredis` connection errors during the swap, then reconnects by itself.
+- The user tested BookStack and Paperless by hand, and Immich search, video and the phone app.
