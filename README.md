@@ -106,4 +106,3 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 ## Long-Term TODO
 - Implement an authentication suite (in progress: Authelia + LLDAP, see the SSO bullet above)
 - Set-up log shipping for items not in docker
-- Setup full-blown Gitops, CI/CD pipeline (in progress: update PRs from Renovate are live; PR checks next. BookStack *Projects → CI/CD: automated update PRs*)
