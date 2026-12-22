@@ -910,3 +910,11 @@ Komodo 2.4.0 had been out since 2026-12-11 without anything flagging it. Renovat
 - **`homelab-renovate.sh` counts a run as good only if every repo in `RENOVATE_REPOSITORIES` logs `"result": "done"`.** Before, one good repo would have hidden a failed one.
 - To add a repo: `renovate.json` in it first, then the GitHub App's repository access, then `RENOVATE_REPOSITORIES`.
 - **Secret scanning and push protection** turned on for homelab-ansible (already on here). Neither repo has a private key in its files or history. GitHub's API answers `200` a few seconds before the setting reads back as on.
+
+## Paperless's Redis 7.4.12 → 8.12.2 (2026-12-22)
+
+#61, live 11:00 Pacific. Redis here only holds login sessions, Celery task results and the queue (15 keys), so no backup. Tested first on a copy of `dump.rdb`, loaded into throwaway Redis 7 and 8: identical keys and digests, same uid 999. The worker reconnected in 2 seconds, and the user's test upload was processed and found in search.
+- **Going back to 7 needs `/srv/paperless/redis/dump.rdb` deleted**, same as Nextcloud's (#55): 7.4 exits with "Can't handle RDB format version 17". Tested on the copy.
+- One `channels_redis` "Broken pipe" traceback in the minutes after the swap is a connection left over from before it.
+- `celery inspect` through `docker exec` needs the secrets loaded: `docker exec -w /usr/src/paperless/src paperless-ngx /command/with-contenv celery -A paperless inspect ping`.
+- **Paperless's Redis key names contain session IDs** (`django.contrib.sessions.cached_db<id>`). Count or mask keys, don't list them.
