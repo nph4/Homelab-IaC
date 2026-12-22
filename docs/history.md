@@ -918,3 +918,14 @@ Komodo 2.4.0 had been out since 2026-12-11 without anything flagging it. Renovat
 - One `channels_redis` "Broken pipe" traceback in the minutes after the swap is a connection left over from before it.
 - `celery inspect` through `docker exec` needs the secrets loaded: `docker exec -w /usr/src/paperless/src paperless-ngx /command/with-contenv celery -A paperless inspect ping`.
 - **Paperless's Redis key names contain session IDs** (`django.contrib.sessions.cached_db<id>`). Count or mask keys, don't list them.
+
+## Komodo 2.3.3 → 2.4.0 (2026-12-22)
+
+homelab-ansible #1. Core and Periphery on nelson-nuc 14:43 Pacific, quark-vm 14:44, kirks-bar (playbook, after the merge) 14:56. No stack was recreated; states and deployed commits were identical before and after. Rehearsed first on a restored dump and copied keys, on an `internal:` network so the copy couldn't deploy or post anything.
+- **Going back to 2.3.3 needs the old database and the old key files.** The first start encrypts secrets, cached files and Update logs in Mongo, and adds a post-quantum key to `core.key`/`periphery.key` that 2.3 can't read. Backups: `backup-pre-2.4.0-20261222-*` in `/home/nelson/containers/komodo/` (with the dump, `db-2026-12-22_14-41-58`), `/home/quark/containers/komodo-periphery/` and `/home/kirk/containers/komodo-periphery/`, root-only.
+- **`encryption.key` in the `komodo_keys` volume can't be regenerated:** without it the database and every dump from now on are unreadable. It and `core.key` are in the nightly secrets backup (homelab-ansible `b7fdd4a`).
+- **Every "Deploy Changed Stacks" run now records a no-op Update per stack** (upstream #1777): about 8,600 a day at 585 bytes each. `KOMODO_KEEP_UPDATES_FOR_DAYS=30` in `compose.env`; its first start deleted 19,032 older Updates (still in the dump above).
+- `KOMODO_HTTP_HEADER_READ_TIMEOUT_SECONDS=120`: Core now closes idle connections after 30 s by default, below Traefik's 90 s keep-alive, which can cause rare 502s.
+- Periphery's compose went 5.5.0 → 5.8.1; CI's pin follows, all 30 stacks validate.
+- `Report Deploys` works unchanged (dry run on #61). Stacks with a failing healthcheck now show as `Unhealthy`.
+- **My mistake:** rerunning `secrets-backup.yml` blanked nelson-nuc's `SECRETS_BACKUP_PUSH_URL`, because the URL was only ever passed with `-e`. Put back within a minute. Until the URLs are stored somewhere the playbook reads, pass the current value from `/etc/cron.d/secrets-backup` with `-e secrets_backup_push_url=...`.

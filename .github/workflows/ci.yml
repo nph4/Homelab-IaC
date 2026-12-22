@@ -21,8 +21,8 @@ env:
   # Keep in step with the compose Periphery runs on the hosts
   # (`docker exec <periphery> docker compose version`), not with compose's
   # latest release: CI should accept exactly what a deploy accepts.
-  COMPOSE_VERSION: v5.5.0
-  COMPOSE_SHA256: c57ab918abd5b05ca7e7d0f275875dd1330a695074f309dc9eab1b49efafcd4b
+  COMPOSE_VERSION: v5.8.1
+  COMPOSE_SHA256: cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
 
 jobs:
   validate:
