@@ -28,7 +28,7 @@ services:
       - /srv/paperless/pgdata:/var/lib/postgresql/data
 
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     container_name: paperless-ngx
     restart: unless-stopped
     depends_on:
