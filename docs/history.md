@@ -902,3 +902,11 @@ Five PRs (#56–#60), all merged and verified, none with database migrations. Ti
 - **#58 Immich 4.0.0 → 4.0.1** (09:10): now needs VectorChord 0.4 or newer; the database has 0.4.3 installed (check `pg_extension`, not only the image tag). `immich-plugin-core` loads again (it failed on 4.0.0). Search still runs on the P1000 with the `main` models. Dump, restore-tested: `/home/kirk/containers/immich/backups/pre-v4.0.1-20261222-0859.dump` (kirks-bar).
 - **#56 Immich's valkey digest** (09:15): a rebuild, 9.2.2 before and after. Immich logs `ioredis` connection errors during the swap, then reconnects by itself.
 - The user tested BookStack and Paperless by hand, and Immich search, video and the phone app.
+
+## Renovate also tracks Komodo, through homelab-ansible (2026-12-22)
+
+Komodo 2.4.0 had been out since 2026-12-11 without anything flagging it. Renovate now runs on `nph4/homelab-ansible` too (`85a960f`; its own `renovate.json`, `cc96d29`), for `komodo_version` only. First run with both repos 09:45–09:52 Pacific, both `done`: homelab-ansible #1 (Komodo 2.4.0) and #61 (Redis 8 for Paperless).
+- **Merging the Komodo PR deploys nothing.** That version only drives kirks-bar's Periphery; quark-vm's, and Core plus Periphery on nelson-nuc, are upgraded by hand outside Git, and all have to match. The PR carries the checklist.
+- **`homelab-renovate.sh` counts a run as good only if every repo in `RENOVATE_REPOSITORIES` logs `"result": "done"`.** Before, one good repo would have hidden a failed one.
+- To add a repo: `renovate.json` in it first, then the GitHub App's repository access, then `RENOVATE_REPOSITORIES`.
+- **Secret scanning and push protection** turned on for homelab-ansible (already on here). Neither repo has a private key in its files or history. GitHub's API answers `200` a few seconds before the setting reads back as on.
