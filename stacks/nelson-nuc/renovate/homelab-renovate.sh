@@ -5,7 +5,10 @@
 # Renovate exits 0 even when it aborts the repo (e.g. a registry 429, result "external-host-error"),
 # so success is read from its log instead: a finished repo logs "result": "done".
 # - A registry error gets one retry after RETRY_DELAY seconds (ghcr.io/lscr.io rate limits clear in minutes).
-# - Only a run that finishes pings RENOVATE_PUSH_URL (an Uptime Kuma push monitor, from the optional
+# - If the retry hits one too, a last run skips that registry, so the others still get their PRs. Renovate
+#   has no setting for this: its Docker lookup treats a 429 as fatal whatever abortOnError says. The monitor
+#   is still told "down", naming the registry, so images can't go unchecked unnoticed.
+# - Only a full run that finishes pings RENOVATE_PUSH_URL (an Uptime Kuma push monitor, from the optional
 #   env file), so a day without a good run raises an alert. Unset: no ping.
 set -euo pipefail
 
@@ -26,6 +29,17 @@ ping_kuma() {
     || echo "homelab-renovate: push monitor ping failed" >&2
 }
 
+# Registry of the image behind the "Host error" that stopped the last run; empty if it wasn't a Docker lookup
+failed_registry() {
+  local pkg first
+  grep -q '"hostType": "docker"' "$log" || return 0
+  pkg="$(sed -n 's/^ *"packageName": "\([^"]*\)".*/\1/p' "$log" | tail -n 1)"
+  [ -n "$pkg" ] || return 0
+  first="${pkg%%/*}"
+  # As in Docker: the first part is a registry only if it has a dot or a port; otherwise it's Docker Hub
+  if [ "$first" != "$pkg" ] && [[ "$first" == *[.:]* ]]; then echo "${first%%:*}"; else echo docker.io; fi
+}
+
 for attempt in 1 2; do
   run_once "$@"
   if grep -q '"result": "done"' "$log"; then
@@ -39,6 +53,23 @@ for attempt in 1 2; do
   fi
   break
 done
+
+if grep -q 'external-host-error' "$log"; then
+  registry="$(failed_registry)"
+  if [ -n "$registry" ]; then
+    echo "homelab-renovate: $registry failed, running once more without it" >&2
+    # Images on a disabled host look like they have no updates, and Renovate would close their open PRs:
+    # pruning must be off here
+    export RENOVATE_HOST_RULES="[{\"matchHost\":\"$registry\",\"enabled\":false}]"
+    export RENOVATE_PRUNE_STALE_BRANCHES=false
+    run_once "$@"
+    if grep -q '"result": "done"' "$log"; then
+      echo "homelab-renovate: finished without $registry; its images were not checked" >&2
+      ping_kuma down "finished, but skipped $registry (registry error)"
+      exit 0
+    fi
+  fi
+fi
 
 echo "homelab-renovate: run did not finish; see the log above" >&2
 ping_kuma down "run did not finish"

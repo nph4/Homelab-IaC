@@ -16,6 +16,20 @@
     "homelab-renovate",
     "ghcr.io/vert-sh/vert"
   ],
+  "hostRules": [
+    {
+      "description": "lscr.io is backed by ghcr.io, whose anonymous rate limit (429) aborts the whole run: go slowly",
+      "matchHost": "lscr.io",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 1
+    },
+    {
+      "description": "ghcr.io: same limit",
+      "matchHost": "ghcr.io",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 1
+    }
+  ],
   "customManagers": [
     {
       "description": "auth: the locally built authelia tag follows authelia/Dockerfile's FROM",
