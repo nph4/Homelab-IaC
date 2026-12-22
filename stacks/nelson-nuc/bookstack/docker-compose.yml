@@ -29,7 +29,7 @@ services:
       - "homelab.backup.mysql=true"
 
   bookstack:
-    image: lscr.io/linuxserver/bookstack:v26.12.1-ls306
+    image: lscr.io/linuxserver/bookstack:v26.12.1-ls307
     container_name: bookstack
     restart: unless-stopped
     depends_on:
