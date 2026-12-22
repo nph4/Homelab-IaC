@@ -883,3 +883,12 @@ Since 2026-11-08 `dashy-start.sh` wrote the LLDAP `monitoring` credential into t
 - **Six tiles now check the container over `proxy`** (`statusCheckUrl: http://<container>:<port>/`): Dozzle (`/healthcheck`; `/` answers `401`), Uptime Kuma, IT Tools, Calibre Web (`/login`), Vert, Days Since Incident. The Traefik tile sends `Accept: text/html` and lands on the Authelia portal, like Ansible's. These tiles no longer prove the route through Traefik and Authelia; Uptime Kuma's monitors do.
 - **Why not Dashy 4.10.8's `DASHY_*` placeholders** (the first plan): the server fills them into a request to *any* URL passed to `/status-check` (and the CORS proxy), with no allowlist. A crafted link opened while logged in could send the password to an outside host, and the variable name would be public in this repo.
 - The password wasn't rotated: only browsers logged in to Dashy received it. A comment in `auth/authelia/configuration.yml` still says Dashy uses the account; fix it with the next change there, since any change logs everyone out.
+
+## Renovate: one rate-limited registry no longer blocks every update (2026-12-22)
+
+The 07:00 run aborted on `lscr.io` answering `429` (calibre-web's tag list), as on 2026-12-15; the 30-minute retry worked and opened #56–#60. Changed in `35a2623`, times Pacific:
+- **Slower lookups** (`hostRules` in `renovate.json`): `lscr.io` and `ghcr.io` get one request at a time, at most one per second. The first run with it (08:45) finished without errors in 6 min 24 s; a run used to take about 2 min.
+- **Fallback in `homelab-renovate.sh`:** if the retry also hits a registry error, a third run starts at once with that registry disabled, so the others still get their PRs. Uptime Kuma gets `down` naming the skipped registry, on purpose. If the third run fails too, the script exits 1 as before.
+- **No Renovate setting does this** (45.35.2, read in its source): the Docker lookup turns a `429` into a fatal error itself, whatever `abortOnError`/`abortIgnoreStatusCodes` say.
+- **A disabled registry's images look like they have no updates, and Renovate would close their open PRs,** so the fallback also sets `RENOVATE_PRUNE_STALE_BRANCHES=false`. Those PRs don't count towards the limit of 5 that day, so there can be more than 5 open.
+- **Tested** with a fake `renovate` command (8 scenarios), then the fallback with real Renovate and `RENOVATE_DRY_RUN=full`: finished without `lscr.io`, pruning skipped, #60 (an `lscr.io` PR) untouched. The fallback hasn't happened live yet.
