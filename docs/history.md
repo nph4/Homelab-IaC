@@ -929,3 +929,10 @@ homelab-ansible #1. Core and Periphery on nelson-nuc 14:43 Pacific, quark-vm 14:
 - Periphery's compose went 5.5.0 → 5.8.1; CI's pin follows, all 30 stacks validate.
 - `Report Deploys` works unchanged (dry run on #61). Stacks with a failing healthcheck now show as `Unhealthy`.
 - **My mistake:** rerunning `secrets-backup.yml` blanked nelson-nuc's `SECRETS_BACKUP_PUSH_URL`, because the URL was only ever passed with `-e`. Put back within a minute. Until the URLs are stored somewhere the playbook reads, pass the current value from `/etc/cron.d/secrets-backup` with `-e secrets_backup_push_url=...`.
+
+## Komodo's database dumps go to the NAS (2026-12-22)
+
+They were only on nelson-nuc's disk, next to the database. `db-backup` (homelab-ansible `acf689e`) has a new label, `homelab.backup.latest=<dir>`: it archives only the newest dated folder and fails if that has no `COMPLETE` file or is over 26 h old. Set on Komodo's Core as `/backups` (`compose.yml` on nelson-nuc, outside Git). The dump runs at 00:15, the copy at 00:30, about 11 MB a night, 14 kept.
+- **Restore-tested from the NAS file** in a throwaway Mongo and Core on an `internal:` network, with copies of the live `encryption.key` and `core.key`: all 30 stacks readable. Steps in BookStack, *Restore from the nightly backups*.
+- `Stats.gz` (CPU/disk history) isn't copied; the restore skips it.
+- **`docker compose run` reads stdin:** inside `ssh host 'bash -s' < script` it swallows the rest of the script. Add `</dev/null`.
