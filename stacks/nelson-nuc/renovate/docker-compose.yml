@@ -17,9 +17,10 @@ services:
       - GITHUB_APP_ID=6221812
       - GITHUB_APP_INSTALLATION_ID=192991242
       - GITHUB_APP_KEY_FILE=/run/secrets/github_app_key
-      # Global (self-hosted) config. The per-repo rules live in renovate.json at the repo root.
+      # Global (self-hosted) config. The per-repo rules live in renovate.json at each repo's root.
+      # A repo added here also has to be added to the GitHub App's installation, and needs its renovate.json first.
       - RENOVATE_PLATFORM=github
-      - RENOVATE_REPOSITORIES=nph4/Homelab-IaC
+      - RENOVATE_REPOSITORIES=nph4/Homelab-IaC,nph4/homelab-ansible
       - RENOVATE_ONBOARDING=false
       - RENOVATE_REQUIRE_CONFIG=required
       - RENOVATE_REPOSITORY_CACHE=enabled

@@ -3,7 +3,8 @@
 # Called through the image's own entrypoint (renovate-entrypoint.sh), which execs an executable CMD as is.
 #
 # Renovate exits 0 even when it aborts the repo (e.g. a registry 429, result "external-host-error"),
-# so success is read from its log instead: a finished repo logs "result": "done".
+# so success is read from its log instead: a finished repo logs "result": "done", and every repo in
+# RENOVATE_REPOSITORIES has to (one good repo must not hide a failed one).
 # - A registry error gets one retry after RETRY_DELAY seconds (ghcr.io/lscr.io rate limits clear in minutes).
 # - If the retry hits one too, a last run skips that registry, so the others still get their PRs. Renovate
 #   has no setting for this: its Docker lookup treats a 429 as fatal whatever abortOnError says. The monitor
@@ -20,6 +21,13 @@ run_once() {
   export RENOVATE_TOKEN
   # Keep going on a non-zero exit: the log decides what happened
   renovate "$@" 2>&1 | tee "$log" || true
+}
+
+all_done() {
+  local want got
+  want="$(tr ',' '\n' <<<"${RENOVATE_REPOSITORIES:?}" | grep -c .)"
+  got="$(grep -c '"result": "done"' "$log" || true)"
+  [ "$got" -ge "$want" ]
 }
 
 ping_kuma() {
@@ -42,7 +50,7 @@ failed_registry() {
 
 for attempt in 1 2; do
   run_once "$@"
-  if grep -q '"result": "done"' "$log"; then
+  if all_done; then
     ping_kuma up "run finished (attempt $attempt)"
     exit 0
   fi
@@ -63,7 +71,7 @@ if grep -q 'external-host-error' "$log"; then
     export RENOVATE_HOST_RULES="[{\"matchHost\":\"$registry\",\"enabled\":false}]"
     export RENOVATE_PRUNE_STALE_BRANCHES=false
     run_once "$@"
-    if grep -q '"result": "done"' "$log"; then
+    if all_done; then
       echo "homelab-renovate: finished without $registry; its images were not checked" >&2
       ping_kuma down "finished, but skipped $registry (registry error)"
       exit 0
@@ -71,6 +79,6 @@ if grep -q 'external-host-error' "$log"; then
   fi
 fi
 
-echo "homelab-renovate: run did not finish; see the log above" >&2
+echo "homelab-renovate: run did not finish for every repo; see the log above" >&2
 ping_kuma down "run did not finish"
 exit 1

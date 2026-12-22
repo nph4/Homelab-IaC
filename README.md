@@ -64,7 +64,7 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 | `it-tools` | Self-hosted collection of developer utilities |
 | `vert` | File format converter |
 | `ansible` | Persistent Ansible control container with a browser-based terminal (`ttyd`) into it |
-| `renovate` | Daily run-once Renovate: opens version-update PRs on this repo (rules in `renovate.json`) |
+| `renovate` | Daily run-once Renovate: opens version-update PRs on this repo (rules in `renovate.json`), and Komodo version PRs on `homelab-ansible` (its own `renovate.json`) |
 | `days-since-incident` | Small custom-built "days since last incident" counter |
 | `bookstack` | Documentation wiki (`docs.local.nelsonhickman.com`), including what lives outside this repo |
 | `auth` | SSO: Authelia (login portal, forward-auth, OIDC provider for Immich, BookStack, Komodo, Proxmox, Paperless, Mealie, AdventureLog, Audiobookshelf, Wallos, Homebox and Reactive Resume) and LLDAP (user directory; LDAPS for Jellyfin through Traefik's `:636`) |
