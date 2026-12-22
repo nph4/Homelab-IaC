@@ -936,3 +936,7 @@ They were only on nelson-nuc's disk, next to the database. `db-backup` (homelab-
 - **Restore-tested from the NAS file** in a throwaway Mongo and Core on an `internal:` network, with copies of the live `encryption.key` and `core.key`: all 30 stacks readable. Steps in BookStack, *Restore from the nightly backups*.
 - `Stats.gz` (CPU/disk history) isn't copied; the restore skips it.
 - **`docker compose run` reads stdin:** inside `ssh host 'bash -s' < script` it swallows the rest of the script. Add `</dev/null`.
+
+## Uptime Kuma push URLs move to a file on the control node (2026-12-22)
+
+homelab-ansible `3e8e91d`. All 9 URLs (db-, secrets-, router-, pihole-backup, release-watch) are in `/etc/ansible/secrets/push_urls.yml` in the `ansible` container (host: `/home/nelson/containers/ansible/data/secrets/`, in the nightly secrets backup), so a plain rerun no longer blanks them and the `-e` workaround in the Komodo 2.4.0 entry above isn't needed. A missing entry fails the run, and `--diff` no longer shows the URL. All five playbooks rerun without `-e`: no changes, all URLs intact.
