@@ -36,7 +36,7 @@ services:
 
     hostname: "crashplan"
 
-    image: "jlesage/crashplan-pro:v26.12.2"
+    image: "jlesage/crashplan-pro:v26.12.3"
 
     ipc: "private"
     restart: unless-stopped
