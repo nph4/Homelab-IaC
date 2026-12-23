@@ -940,3 +940,6 @@ They were only on nelson-nuc's disk, next to the database. `db-backup` (homelab-
 ## Uptime Kuma push URLs move to a file on the control node (2026-12-22)
 
 homelab-ansible `3e8e91d`. All 9 URLs (db-, secrets-, router-, pihole-backup, release-watch) are in `/etc/ansible/secrets/push_urls.yml` in the `ansible` container (host: `/home/nelson/containers/ansible/data/secrets/`, in the nightly secrets backup), so a plain rerun no longer blanks them and the `-e` workaround in the Komodo 2.4.0 entry above isn't needed. A missing entry fails the run, and `--diff` no longer shows the URL. All five playbooks rerun without `-e`: no changes, all URLs intact.
+
+**Same day: one monitor per host.** nelson-nuc, quark-vm and kirks-bar shared one `db-backup` and one `secrets-backup` monitor, so one host's `up` hid another's failed or missed run. Now six, named `<job> <host>` (Kuma's *Clone* keeps the interval, alert and group, and makes a new token). Both jobs run on all three hosts: each monitor got one signal, from its own host.
+- **In Kuma, a token reset only counts once the monitor is saved.** Until then the page shows a new token that answers `404`, and the old one stays active.
