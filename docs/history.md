@@ -952,8 +952,9 @@ nelson-nuc, `/home/nelson/containers/komodo/` (outside Git), live 16:05 Pacific,
 - Secrets backup paths updated (homelab-ansible `55ff73d`). Older entries here that say `compose.env` mean these two files.
 - **nelson-nuc deletes a user's files in `/dev/shm` when their last session ends** (systemd `RemoveIPC`): build and use scratch files there within one `ssh` session.
 
-## Renovate batch: Dozzle and CrashPlan (2026-12-23)
+## Renovate batch: Audiobookshelf, Dozzle and CrashPlan (2026-12-23)
 
+- **#62 Audiobookshelf 3.0.0 → 3.0.1** (live 08:40 Pacific): fixes a startup crash when writing the base path, adds a library access check to two batch actions, and brings web client 1.1.0. No migrations; the base path is still `/audiobookshelf`, so the OIDC redirect URIs are unchanged. Tested first on a copy of the database. Cold backup: `/home/nelson/containers/audiobookshelf/backups/pre-3.0.1-20261223-083447/` (about 1 s down). The user signed out and in again on the web and in SoundLeaf's TestFlight beta; both work.
 - **#63 Dozzle 11.6.4 → 11.6.5** (hub and all three agents; kirks-bar 08:45, the rest 08:50 Pacific): log-parsing fixes and some security hardening. Tested first with a throwaway hub and agent. The hub logs a few connection errors while the agents restart and nothing when it reconnects; `docker exec dozzle /dozzle agent-test <ip>:7007` tests each agent with the live cert.
 - **#64 CrashPlan image v26.12.2 → v26.12.3** (09:00): newer base image; the only installed package that changed is `apk-tools`, and CrashPlan stays at 12.2.0. Afterwards it was still authorized and connected to both CrashPlan servers. The first backup on it was still to be confirmed when this was written (BookStack backlog).
 - **CrashPlan's logs can be read on quark-vm without root or Docker access:** `/docker/appdata/crashplan-pro/log/history.log.0` (scans and backups) and `app.log` (sign-in, connections, memory), for example with Ansible's `shell` module.
