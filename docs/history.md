@@ -943,3 +943,11 @@ homelab-ansible `3e8e91d`. All 9 URLs (db-, secrets-, router-, pihole-backup, re
 
 **Same day: one monitor per host.** nelson-nuc, quark-vm and kirks-bar shared one `db-backup` and one `secrets-backup` monitor, so one host's `up` hid another's failed or missed run. Now six, named `<job> <host>` (Kuma's *Clone* keeps the interval, alert and group, and makes a new token). Both jobs run on all three hosts: each monitor got one signal, from its own host.
 - **In Kuma, a token reset only counts once the monitor is saved.** Until then the page shows a new token that answers `404`, and the old one stays active.
+
+## Komodo's `compose.env` split into `core.env` and `periphery.env` (2026-12-22)
+
+nelson-nuc, `/home/nelson/containers/komodo/` (outside Git), live 16:05 Pacific, following Komodo 2.4's stock layout. Periphery had all of Core's settings in its environment, which server terminals and stack commands run with: database password, JWT and webhook secrets, OIDC secret, init admin password. It now has only its nine `PERIPHERY_*` settings and `TZ`. No value changed; the rendered compose config was otherwise identical, and Mongo wasn't restarted.
+- `.env` points to `core.env`, so plain `docker compose` commands there still work. One image tag, in `core.env`, covers Core and Periphery.
+- **It's hygiene, not isolation:** Periphery holds the Docker socket, and can still read `core.env` through its `/home/nelson/containers` mount and `encryption.key` through the shared `komodo_keys` volume.
+- Secrets backup paths updated (homelab-ansible `55ff73d`). Older entries here that say `compose.env` mean these two files.
+- **nelson-nuc deletes a user's files in `/dev/shm` when their last session ends** (systemd `RemoveIPC`): build and use scratch files there within one `ssh` session.
