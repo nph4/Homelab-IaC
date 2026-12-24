@@ -958,3 +958,7 @@ nelson-nuc, `/home/nelson/containers/komodo/` (outside Git), live 16:05 Pacific,
 - **#63 Dozzle 11.6.4 → 11.6.5** (hub and all three agents; kirks-bar 08:45, the rest 08:50 Pacific): log-parsing fixes and some security hardening. Tested first with a throwaway hub and agent. The hub logs a few connection errors while the agents restart and nothing when it reconnects; `docker exec dozzle /dozzle agent-test <ip>:7007` tests each agent with the live cert.
 - **#64 CrashPlan image v26.12.2 → v26.12.3** (09:00): newer base image; the only installed package that changed is `apk-tools`, and CrashPlan stays at 12.2.0. Afterwards it was still authorized and connected to both CrashPlan servers. The first backup on it was still to be confirmed when this was written (BookStack backlog).
 - **CrashPlan's logs can be read on quark-vm without root or Docker access:** `/docker/appdata/crashplan-pro/log/history.log.0` (scans and backups) and `app.log` (sign-in, connections, memory), for example with Ansible's `shell` module.
+
+## Dozzle 11.6.5 → 11.6.6 (2026-12-24)
+
+#65, hub and all three agents, live 08:10 Pacific: better log levels (MongoDB JSON, nginx `emerg`/`alert`) and JSON log search; the rest is mostly Swarm, Kubernetes and Dozzle Cloud. The hub/agent protocol gained optional fields, so mixed versions were tested first with a throwaway hub and agent: 11.6.5 and 11.6.6 work together in both directions. Afterwards `agent-test` reached all three agents with the live cert, and shell and actions are still off on them.
