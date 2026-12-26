@@ -1012,3 +1012,12 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **Checked on both, without root:** no `/tmp/anacron-*` files or published marker, normal anacron journal, no unexplained startup files, uid 0 accounts or setuid programs, core packages verify. This can't rule it out: `/tmp` is a tmpfs cleared at boot, and the backdoor hides its job from anacron's log.
 - **Known-harmless finds:** setuid `/usr/lib/cupsPPD/prlinuxcupsppd` belongs to the VMware/Omnissa Horizon client; `/etc/pam.d/common-*` changed on 2026-12-09, on nelson-desktop in the same minute as an automatic `sssd` update.
 - **No reinstall or password changes.** Reconsider if the payload is identified or real use is reported.
+
+## nelson-nuc updates: kernel 7.0.0-56 hangs gosu, and Traefik lost its address (2026-12-26)
+
+- **98 packages updated** (kernel, systemd, Tailscale 1.106.6; Docker unchanged at 29.8.1), first reboot in 80 days. Databases were dumped just before.
+- **Kernel 7.0.0-56 broke every container that uses `gosu`:** Postgres, MariaDB, Komodo's Mongo and LLDAP hung before starting, with `gosu` spinning on the CPU, so Authelia and the apps behind them stayed down. In a throwaway `postgres:16` it hung 3 out of 3 times; with `--user postgres` instead it ran.
+- **Known bug:** an AppArmor fix in Ubuntu's 7.0 kernels (CVE-2026-90231) gives containers a stacked label that the container runtime's profile doesn't allow signals for, and Go's setuid depends on signals (LP #2172531; containerd PR #14487). Others report -42, -43 and -48 as broken and **-38 as the last good one**. Whether Docker Engine has a fix wasn't checked.
+- **Fix:** `GRUB_DEFAULT` in `/etc/default/grub` points at 7.0.0-38 (backup `/root/grub.bak-20261226-pre-k38`), and that kernel's packages are marked manual so autoremove keeps them. This also holds back later kernel security fixes, so it's temporary.
+- **Traefik didn't start after either reboot:** `Address already in use`. Its pinned `172.29.0.5` was in the range Docker hands out in start order, and Dozzle got it first. Docker doesn't retry that failure. Moved to `172.29.255.5`, with Reactive Resume's `TRUSTED_PROXIES`.
+- **Afterwards:** all 36 containers as before, every page answering, all three Komodo servers `Ok`. The fantasy football container has no restart policy and had to be started by hand.
