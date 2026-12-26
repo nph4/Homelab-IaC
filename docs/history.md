@@ -985,3 +985,9 @@ Both live 08:55 Pacific.
 `occ app:remove mail` (5.13.7), 09:28 Pacific, no downtime. It was never used: no accounts, all 22 tables empty. This also ends the three Mail lines in `occ db:schema:check` (missing `pgp_mime`, two `id` types; see 2026-12-21); the two index lines left are the known false alarms. Dump, restore-tested: `/home/nelson/containers/nextcloud/backups/pre-mail-removal-20261226-092825.dump` on nelson-nuc.
 - **Left in the database:** the 22 empty `oc_mail_*` tables, 118 migration records and three config keys. `app:remove` doesn't drop them, and they do no harm. Reinstalling Mail would find these old tables, `pgp_mime` still missing: drop the tables and the `oc_migrations` rows first.
 - Its background jobs aren't removed with it: Nextcloud's cron drops each one the first time it comes due, with one "failed to create instance of background job" warning per job.
+
+## Wallos email through Cloudflare (2026-12-26)
+
+Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were still the old Mailgun ones, missed when mail moved to Cloudflare on 2026-12-07, so renewal reminders couldn't send. Now `smtp.mx.cloudflare.net:465`, encryption SSL, username `api_token`, sender `wallos@notify.nelsonhickman.com`, set by the user in Wallos's settings page. The test email arrived, which also proves 6.2.1's new mail connection code.
+- **The settings are in Wallos's database, not in Git or its `.env`,** and so is the shared Cloudflare token, in plain text, including in the nightly database backups on the NAS. It can only send email.
+- **"SMTP host must not target link-local or loopback addresses" also means Wallos couldn't look the name up** (a typo, a stray space, an old value). The new settings only took after the user turned email notifications off and on again; cause not looked into.
