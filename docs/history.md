@@ -970,3 +970,12 @@ Both live 08:55 Pacific.
 - **Wallos now asks for the current local password** to change the email, regenerate the API key or turn TOTP on or off. Accounts that only use SSO may not have a known one.
 - **Wallos's email notifications can't send, and couldn't before this either:** the saved SMTP host is an email address (`noreply@relay.nelsonhickman.com`), not a server name, so both 6.2.0 and 6.2.1 refuse it. 6.2.1's new SMTP connection code is therefore untested here.
 - **#66 Dozzle** (hub and all three agents): log-parsing fixes; most of the rest is for features that are off here. 11.6.6 and 11.6.7 worked together in both directions in a throwaway test. Afterwards `agent-test` reached all three agents with the live cert, and shell and actions are still off on them.
+
+## Orphaned Docker volumes on nelson-nuc deleted (2026-12-26)
+
+16 volumes that no container used, each looked into first; afterwards no unused volumes were left and all 35 containers were unchanged.
+- **`reactive-resume_minio_data`:** only MinIO's own metadata, empty bucket (see 2026-09-29).
+- **`docker-mailserver_*` (5):** a mail server tried on 2025-12-29 and never documented. No mail or settings in them, but `_certs` held a copy of the private keys for 20 hostnames. **19 of those were still the keys in use: Traefik keeps the same key when it renews a certificate,** so an old copy doesn't go stale when its certificate expires. Not replaced, since reading a volume needs root or Docker access.
+- **Ten unnamed volumes:** database copies left by restore tests and rehearsals (Nextcloud and AdventureLog 2026-12-11, BookStack 2026-10-05, a Postgres 16 with none of our apps' tables 2026-10-04, Redis 2026-12-21), two with UniFi runtime files from 2023, and three empty ones. **Remove throwaway database containers with `docker rm -v`** (or start them with `--rm`): plain `docker rm` leaves the image's unnamed volume, with the restored data in it.
+- **`docker run -v <name>:...` creates the volume if it doesn't exist.** Comparing `mealie_mealie-data` (deleted 2026-12-20, but still listed in BookStack) made a new empty one, removed again. Check with `docker volume inspect` first.
+- Traefik still renews certificates for `portainer.local` and `resume-storage.local`, which no longer have a route (BookStack backlog).
