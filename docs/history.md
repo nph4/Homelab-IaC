@@ -1004,3 +1004,11 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **The documents had no current backup.** They're in `/srv/paperless/media` on quark-vm's own disk, which CrashPlan can't see, and `db-backup` only covered the database. `/mnt/nas/paperless` looked like the live storage but is a copy from December 2024, missing 123 of the 222 current originals.
 - **Fix (#69):** `homelab.backup.files=/usr/src/paperless/media` on the `paperless` service. It adds 832 MB a night, 14 kept, and about 40 s.
 - **Checked:** a manual run finished with 2 ok; the restored archive matched all 661 live files by checksum, and its 222 originals match the 222 documents in the database.
+
+## anacron backdoor, CVE-2026-159651 (2026-12-26)
+
+- **What it is:** a backdoor in Debian's `anacron` 2.3-46 to 2.3-53. A 4 KB `/tmp/anacron-XXXXXXX` file matching a hard-coded SHA-256 is run as root. It needs local access and the secret file. Disclosed on oss-security 2026-12-24 (USN-9926-1).
+- **Affected here:** only framework and nelson-desktop (Ubuntu 26.10), from the 26.10 upgrade on 2026-10-16 until unattended-upgrades installed `2.3-50ubuntu1.1` on 2026-12-26 (08:47 and 06:24). The five servers don't have anacron, and neither does any running container that could be checked (a few have no shell).
+- **Checked on both, without root:** no `/tmp/anacron-*` files or published marker, normal anacron journal, no unexplained startup files, uid 0 accounts or setuid programs, core packages verify. This can't rule it out: `/tmp` is a tmpfs cleared at boot, and the backdoor hides its job from anacron's log.
+- **Known-harmless finds:** setuid `/usr/lib/cupsPPD/prlinuxcupsppd` belongs to the VMware/Omnissa Horizon client; `/etc/pam.d/common-*` changed on 2026-12-09, on nelson-desktop in the same minute as an automatic `sssd` update.
+- **No reinstall or password changes.** Reconsider if the payload is identified or real use is reported.
