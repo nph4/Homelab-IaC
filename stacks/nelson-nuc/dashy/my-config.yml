@@ -10,7 +10,68 @@ pageInfo:
 sections:
 - name: Docker
   icon: hl-docker
+  # Keep in alphabetical order, ignoring case
   items:
+  - title: AdventureLog
+    description: Self-hosted travel and adventure logging
+    icon: hl-adventure-log
+    url: https://adventurelog.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 19_600_adventurelog
+  - title: Ansible Terminal
+    description: Web-based terminal for running Ansible playbooks
+    icon: hl-ansible
+    url: https://ansible.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    # Needs TOTP, so no credential can pass: a 200 from the Authelia portal shows Traefik and Authelia answer, not ttyd.
+    # Authelia answers non-HTML requests with 401, and Dashy always follows redirects (maxRedirects=0 becomes 5),
+    # so ask for HTML to get the 302 and land on the portal.
+    statusCheckHeaders:
+      Accept: text/html
+    id: 16_600_ansibletermin
+  - title: Audiobookshelf
+    description: Audiobook server, library on the NAS
+    icon: hl-audiobookshelf
+    url: https://audiobooks.local.nelsonhickman.com/
+    target: newtab
+    statusCheck: true
+    # OIDC login inside the app (no forward-auth), so /healthcheck answers 200 without credentials
+    statusCheckUrl: https://audiobooks.local.nelsonhickman.com/healthcheck
+    id: 23_600_audiobookshelf
+  - title: BookStack
+    description: Homelab documentation wiki
+    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/bookstack.svg
+    url: https://docs.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 21_600_bookstack
+  - title: Calibre Web
+    description: web based e-reader
+    icon: hl-calibre-web
+    url: https://calibre.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://calibre-web:8083/login
+    id: 10_600_calibreweb
+  - title: Crashplan
+    description: Code 42's backup utility
+    icon: hl-crashplan
+    url: https://crashplan.local.nelsonhickman.com/
+    target: newtab
+    statusCheck: true
+    id: 7_600_crashplan
+  - title: Days Since Incident
+    description: Days since last incident counter
+    icon: mdi-counter
+    url: https://days-since.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://days-since-incident:5000/
+    id: 18_600_dayssinceinc
   - title: Dozzle
     description: Log management for docker containers
     icon: hl-dozzle
@@ -27,6 +88,29 @@ sections:
     target: newtab
     statusCheck: true
     id: 2_600_homeassistant
+  - title: Homebox
+    description: Home inventory and asset management
+    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/homebox.svg
+    url: https://homebox.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 14_600_homebox
+  - title: Immich
+    description: Photo library, GPU-accelerated on kirks-bar
+    icon: hl-immich
+    url: https://immich.local.nelsonhickman.com/
+    target: newtab
+    statusCheck: true
+    id: 22_600_immich
+  - title: IT Tools
+    description: A collection of IT tools
+    icon: hl-it-tools-light
+    url: https://it-tools.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    # Direct to the container (network proxy), so no credential is needed behind Authelia
+    statusCheckUrl: http://it-tools:80/
+    id: 9_600_ittools
   - title: Jellyfin
     description: Docker based media library and streaming service
     icon: hl-jellyfin
@@ -34,6 +118,13 @@ sections:
     target: newtab
     statusCheck: true
     id: 3_600_jellyfin
+  - title: Komodo
+    description: Docker Compose GitOps tool, replacing Portainer
+    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/komodo.svg
+    url: https://komodo.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 20_600_komodo
   - title: Mealie
     description: Docker based recipe collection
     icon: hl-mealie
@@ -41,6 +132,40 @@ sections:
     target: newtab
     statusCheck: true
     id: 4_600_mealie
+  - title: Nextcloud
+    description: Self-hosted file sync and collaboration platform
+    icon: hl-nextcloud
+    url: https://nextcloud.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 13_600_nextcloud
+  - title: paperless-ngx
+    description: community-supported open-source document management system that transforms
+      your physical documents into a searchable online archive
+    icon: hl-paperless
+    url: http://paperless.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 8_600_paperlessngx
+  - title: Reactive Resume
+    description: Self-hosted resume builder
+    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/reactive-resume.svg
+    url: https://resume.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    id: 15_600_reactiveresum
+  - title: Traefik
+    description: Reverse proxy and SSL termination
+    icon: hl-traefik
+    url: https://traefik-dashboard.local.nelsonhickman.com
+    target: newtab
+    statusCheck: true
+    # / is an open 301 to /dashboard/, so check the dashboard itself
+    statusCheckUrl: https://traefik-dashboard.local.nelsonhickman.com/dashboard/
+    # Behind Authelia: as for Ansible, a 200 from the login portal shows Traefik and Authelia answer, not the dashboard
+    statusCheckHeaders:
+      Accept: text/html
+    id: 12_600_traefik
   - title: Unifi
     description: 'Network management console '
     icon: hl-ubiquiti
@@ -57,39 +182,6 @@ sections:
     # Direct to the container (network proxy), so no credential is needed behind Authelia
     statusCheckUrl: http://uptime-kuma:3001/
     id: 6_600_uptimekuma
-  - title: Crashplan
-    description: Code 42's backup utility
-    icon: hl-crashplan
-    url: https://crashplan.local.nelsonhickman.com/
-    target: newtab
-    statusCheck: true
-    id: 7_600_crashplan
-  - title: paperless-ngx
-    description: community-supported open-source document management system that transforms
-      your physical documents into a searchable online archive
-    icon: hl-paperless
-    url: http://paperless.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 8_600_paperlessngx
-  - title: IT Tools
-    description: A collection of IT tools
-    icon: hl-it-tools-light
-    url: https://it-tools.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    # Direct to the container (network proxy), so no credential is needed behind Authelia
-    statusCheckUrl: http://it-tools:80/
-    id: 9_600_ittools
-  - title: Calibre Web
-    description: web based e-reader
-    icon: hl-calibre-web
-    url: https://calibre.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    # Direct to the container (network proxy), so no credential is needed behind Authelia
-    statusCheckUrl: http://calibre-web:8083/login
-    id: 10_600_calibreweb
   - title: Vert
     description: Self-hosted file converter
     icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/vert.svg
@@ -98,51 +190,6 @@ sections:
     # Direct to the container (network proxy), so no credential is needed behind Authelia
     statusCheckUrl: http://vert:80/
     id: 11_600_vert
-  - title: Traefik
-    description: Reverse proxy and SSL termination
-    icon: hl-traefik
-    url: https://traefik-dashboard.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    # / is an open 301 to /dashboard/, so check the dashboard itself
-    statusCheckUrl: https://traefik-dashboard.local.nelsonhickman.com/dashboard/
-    # Behind Authelia: as for Ansible, a 200 from the login portal shows Traefik and Authelia answer, not the dashboard
-    statusCheckHeaders:
-      Accept: text/html
-    id: 12_600_traefik
-  - title: Nextcloud
-    description: Self-hosted file sync and collaboration platform
-    icon: hl-nextcloud
-    url: https://nextcloud.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 13_600_nextcloud
-  - title: Homebox
-    description: Home inventory and asset management
-    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/homebox.svg
-    url: https://homebox.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 14_600_homebox
-  - title: Reactive Resume
-    description: Self-hosted resume builder
-    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/reactive-resume.svg
-    url: https://resume.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 15_600_reactiveresum
-  - title: Ansible Terminal
-    description: Web-based terminal for running Ansible playbooks
-    icon: hl-ansible
-    url: https://ansible.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    # Needs TOTP, so no credential can pass: a 200 from the Authelia portal shows Traefik and Authelia answer, not ttyd.
-    # Authelia answers non-HTML requests with 401, and Dashy always follows redirects (maxRedirects=0 becomes 5),
-    # so ask for HTML to get the 302 and land on the portal.
-    statusCheckHeaders:
-      Accept: text/html
-    id: 16_600_ansibletermin
   - title: Wallos
     description: Personal subscription and expense tracker
     icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/wallos.svg
@@ -150,52 +197,6 @@ sections:
     target: newtab
     statusCheck: true
     id: 17_600_wallos
-  - title: Days Since Incident
-    description: Days since last incident counter
-    icon: mdi-counter
-    url: https://days-since.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    # Direct to the container (network proxy), so no credential is needed behind Authelia
-    statusCheckUrl: http://days-since-incident:5000/
-    id: 18_600_dayssinceinc
-  - title: AdventureLog
-    description: Self-hosted travel and adventure logging
-    icon: hl-adventure-log
-    url: https://adventurelog.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 19_600_adventurelog
-  - title: Komodo
-    description: Docker Compose GitOps tool, replacing Portainer
-    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/komodo.svg
-    url: https://komodo.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 20_600_komodo
-  - title: BookStack
-    description: Homelab documentation wiki
-    icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/bookstack.svg
-    url: https://docs.local.nelsonhickman.com
-    target: newtab
-    statusCheck: true
-    id: 21_600_bookstack
-  - title: Immich
-    description: Photo library, GPU-accelerated on kirks-bar
-    icon: hl-immich
-    url: https://immich.local.nelsonhickman.com/
-    target: newtab
-    statusCheck: true
-    id: 22_600_immich
-  - title: Audiobookshelf
-    description: Audiobook server, library on the NAS
-    icon: hl-audiobookshelf
-    url: https://audiobooks.local.nelsonhickman.com/
-    target: newtab
-    statusCheck: true
-    # OIDC login inside the app (no forward-auth), so /healthcheck answers 200 without credentials
-    statusCheckUrl: https://audiobooks.local.nelsonhickman.com/healthcheck
-    id: 23_600_audiobookshelf
 - name: Physical Devices
   icon: mdi-NetworkOutline
   displayData:
