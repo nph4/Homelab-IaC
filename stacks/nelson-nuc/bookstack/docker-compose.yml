@@ -68,6 +68,9 @@ services:
       # LLDAP username; existing users are linked by setting their External Authentication ID to it
       OIDC_EXTERNAL_ID_CLAIM: preferred_username
       OIDC_END_SESSION_ENDPOINT: "false"
+      # "Insert drawing" uses the self-hosted editor (stack drawio), not embed.diagrams.net. BookStack
+      # needs these URL parameters.
+      DRAWIO: https://drawio.local.nelsonhickman.com/?embed=1&proto=json&spin=1&configure=1
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"

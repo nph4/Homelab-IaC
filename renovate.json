@@ -108,6 +108,11 @@
       "schedule": ["* * 1-7 * *"]
     },
     {
+      "description": "draw.io releases several times a week: offer it once a month",
+      "matchPackageNames": ["jgraph/drawio"],
+      "schedule": ["* * 1-7 * *"]
+    },
+    {
       "description": "Stateful apps: back up before merging",
       "matchPackageNames": [
         "nextcloud",

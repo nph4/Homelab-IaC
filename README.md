@@ -61,6 +61,7 @@ A few things are always bootstrapped by hand, not by GitOps, since they're prere
 | `reactive-resume` | Resume builder. Logs in through Authelia OIDC (SSO only) |
 | `calibre-web` | Ebook library / reader |
 | `audiobookshelf` | Audiobook server (`audiobooks.local.nelsonhickman.com`), library on the NAS at `/mnt/nas/media/music/Audio-Books`. Logs in through Authelia OIDC (SSO only); iOS client SoundLeaf |
+| `drawio` | draw.io editor behind BookStack's *Insert drawing*. Stores nothing itself |
 | `it-tools` | Self-hosted collection of developer utilities |
 | `vert` | File format converter |
 | `ansible` | Persistent Ansible control container with a browser-based terminal (`ttyd`) into it |
