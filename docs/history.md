@@ -998,3 +998,9 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **Set up by hand after the merge:** the Pi-hole CNAME (30 → 31 records, synced to the secondary; the Pi's previous config is `/root/pihole.toml.bak-20261226-101344-pre-drawio`) and the Komodo stack, created with `it-tools`' settings.
 - **Checked:** healthy, `200` through Traefik, `/proxy` is `404`, and BookStack's content security policy allows the new address. The editor's embed exchange passed in a throwaway container before the merge.
 - **Leave `ENABLE_DRAWIO_PROXY` unset:** it would let anyone on the LAN make the container fetch URLs.
+
+## Paperless documents added to the nightly backup (2026-12-26)
+
+- **The documents had no current backup.** They're in `/srv/paperless/media` on quark-vm's own disk, which CrashPlan can't see, and `db-backup` only covered the database. `/mnt/nas/paperless` looked like the live storage but is a copy from December 2024, missing 123 of the 222 current originals.
+- **Fix (#69):** `homelab.backup.files=/usr/src/paperless/media` on the `paperless` service. It adds 832 MB a night, 14 kept, and about 40 s.
+- **Checked:** a manual run finished with 2 ok; the restored archive matched all 661 live files by checksum, and its 222 originals match the 222 documents in the database.
