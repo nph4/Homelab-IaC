@@ -67,6 +67,10 @@ services:
       PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
       # Hides the password form. API logins (mobile apps) and /admin still accept local passwords (break-glass for admin).
       PAPERLESS_DISABLE_REGULAR_LOGIN: "true"
+    labels:
+      # Nightly archive of the documents to the NAS, after the database dump (homelab-ansible playbooks/db-backup.yml).
+      # They're on quark-vm's own disk, so CrashPlan only sees them through this copy.
+      - "homelab.backup.files=/usr/src/paperless/media"
     secrets:
       - pg_password
       - paperless_secret_key
