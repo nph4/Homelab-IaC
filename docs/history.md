@@ -979,3 +979,9 @@ Both live 08:55 Pacific.
 - **Ten unnamed volumes:** database copies left by restore tests and rehearsals (Nextcloud and AdventureLog 2026-12-11, BookStack 2026-10-05, a Postgres 16 with none of our apps' tables 2026-10-04, Redis 2026-12-21), two with UniFi runtime files from 2023, and three empty ones. **Remove throwaway database containers with `docker rm -v`** (or start them with `--rm`): plain `docker rm` leaves the image's unnamed volume, with the restored data in it.
 - **`docker run -v <name>:...` creates the volume if it doesn't exist.** Comparing `mealie_mealie-data` (deleted 2026-12-20, but still listed in BookStack) made a new empty one, removed again. Check with `docker volume inspect` first.
 - Traefik still renews certificates for `portainer.local` and `resume-storage.local`, which no longer have a route (BookStack backlog).
+
+## Nextcloud Mail removed (2026-12-26)
+
+`occ app:remove mail` (5.13.7), 09:28 Pacific, no downtime. It was never used: no accounts, all 22 tables empty. This also ends the three Mail lines in `occ db:schema:check` (missing `pgp_mime`, two `id` types; see 2026-12-21); the two index lines left are the known false alarms. Dump, restore-tested: `/home/nelson/containers/nextcloud/backups/pre-mail-removal-20261226-092825.dump` on nelson-nuc.
+- **Left in the database:** the 22 empty `oc_mail_*` tables, 118 migration records and three config keys. `app:remove` doesn't drop them, and they do no harm. Reinstalling Mail would find these old tables, `pgp_mime` still missing: drop the tables and the `oc_migrations` rows first.
+- Its background jobs aren't removed with it: Nextcloud's cron drops each one the first time it comes due, with one "failed to create instance of background job" warning per job.
