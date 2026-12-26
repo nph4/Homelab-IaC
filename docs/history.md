@@ -1021,3 +1021,10 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **Fix:** `GRUB_DEFAULT` in `/etc/default/grub` points at 7.0.0-38 (backup `/root/grub.bak-20261226-pre-k38`), and that kernel's packages are marked manual so autoremove keeps them. This also holds back later kernel security fixes, so it's temporary.
 - **Traefik didn't start after either reboot:** `Address already in use`. Its pinned `172.29.0.5` was in the range Docker hands out in start order, and Dozzle got it first. Docker doesn't retry that failure. Moved to `172.29.255.5`, with Reactive Resume's `TRUSTED_PROXIES`.
 - **Afterwards:** all 36 containers as before, every page answering, all three Komodo servers `Ok`. The fantasy football container has no restart policy and had to be started by hand.
+
+## quark-vm: whole-machine backup tried and dropped, kernels pinned (2026-12-26)
+
+- **Proxmox's weekly backup had been failing silently:** it pointed at VM 101, which no longer exists, and quarks' alert emails can't be delivered. A manual backup on 2026-09-29 failed because quarks' system disk filled up.
+- **A backup to the NAS froze quark-vm** for up to a minute and a half at a time and was stopped after 4 minutes: Proxmox holds up the VM's writes while the NAS stalls. Likely cause: ZFS deduplication on `Default-pool/dataset`, with a table of 32 million entries. Don't retry without Proxmox's fleecing option or a dataset without deduplication.
+- **No whole-machine image is kept** (user's decision; quark-vm will move onto the hardware eventually). The nightly backups cover its data: the Paperless dump restored with matching counts. The Komodo agent's compose file and keys were added to its secrets backup (homelab-ansible `bcb63c2`). CrashPlan's settings aren't backed up.
+- **quark-vm and kirks-bar are pinned to kernel 7.0.0-34** in `/etc/default/grub`, because of the `gosu` hang (see the entry above). quark-vm would have booted 7.0.0-48 next.
