@@ -962,3 +962,11 @@ nelson-nuc, `/home/nelson/containers/komodo/` (outside Git), live 16:05 Pacific,
 ## Dozzle 11.6.5 → 11.6.6 (2026-12-24)
 
 #65, hub and all three agents, live 08:10 Pacific: better log levels (MongoDB JSON, nginx `emerg`/`alert`) and JSON log search; the rest is mostly Swarm, Kubernetes and Dozzle Cloud. The hub/agent protocol gained optional fields, so mixed versions were tested first with a throwaway hub and agent: 11.6.5 and 11.6.6 work together in both directions. Afterwards `agent-test` reached all three agents with the live cert, and shell and actions are still off on them.
+
+## Wallos 6.2.0 → 6.2.1 and Dozzle 11.6.6 → 11.6.7 (2026-12-26)
+
+Both live 08:55 Pacific.
+- **#67 Wallos:** mostly security fixes (SMTP and webhook address checks, "remember me" logins expire after 30 days on the server too). No migrations; row counts and the 12 logos match before and after. Tested first on a copy of the database on an `internal:` network; `SSRF_ALLOWLIST` still lets the OIDC addresses through. Cold backup: `/home/nelson/containers/wallos/backups/pre-6.2.1-20261226-*/` on nelson-nuc.
+- **Wallos now asks for the current local password** to change the email, regenerate the API key or turn TOTP on or off. Accounts that only use SSO may not have a known one.
+- **Wallos's email notifications can't send, and couldn't before this either:** the saved SMTP host is an email address (`noreply@relay.nelsonhickman.com`), not a server name, so both 6.2.0 and 6.2.1 refuse it. 6.2.1's new SMTP connection code is therefore untested here.
+- **#66 Dozzle** (hub and all three agents): log-parsing fixes; most of the rest is for features that are off here. 11.6.6 and 11.6.7 worked together in both directions in a throwaway test. Afterwards `agent-test` reached all three agents with the live cert, and shell and actions are still off on them.
