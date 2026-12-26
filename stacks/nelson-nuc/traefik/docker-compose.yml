@@ -18,10 +18,12 @@ services:
     # (see docs/history.md); the pin is kept for a retry.
     # Reactive Resume v6 depends on it (2026-12-18): its TRUSTED_PROXIES lists this
     # address, so changing it means changing reactive-resume's compose too.
+    # It's at the top of the subnet because Docker hands out addresses from the bottom: at 172.29.0.5,
+    # another container could take it first at boot, and Traefik then didn't start (2026-12-26).
     networks:
       proxy:
         gw_priority: 1
-        ipv4_address: 172.29.0.5
+        ipv4_address: 172.29.255.5
       public: {}
 
     ports:
