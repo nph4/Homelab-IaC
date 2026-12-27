@@ -1055,3 +1055,12 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 ## Tailscale removed from quarks (2026-12-26)
 
 Version 1.90.1 had been failing to start since 2026-10-02, and nothing depended on it: quark-vm, the only VM, runs its own. Purged with its state, apt source and leftover routing rules, no restarts. **quarks is now reachable only from the LAN** or through nelson-nuc's subnet route.
+
+## quarks updated to Proxmox 8.4.21 (2026-12-26)
+
+- **232 packages,** the first update since October 2025 (it isn't in the Ansible inventory). Kernel 6.8.12-14 → 6.8.12-43; quark-vm was down for about a minute, 20:28 Pacific.
+- **`systemd-boot` was removed first:** `pve8to9` warns it breaks boot-package upgrades. quarks boots with GRUB, so it wasn't used.
+- **Checked:** quark-vm's 8 containers, 222 Paperless documents, second Pi-hole, NAS mount, Komodo and Tailscale; `nas-smb-block` came back by itself after the reboot.
+- **Proxmox 8 has been out of support since August 2026,** so this only catches it up. Next is Proxmox 9 or moving quark-vm onto the hardware (BookStack backlog).
+
+The Komodo 2.3.3 rollback backups were deleted from all three hosts the same evening.
