@@ -1036,3 +1036,9 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **Fix:** homelab-ansible `docker-prune.yml` (`46037cb`) on all three hosts, still Sundays 03:15, adds `docker volume prune -f`, which removes only unnamed volumes. It replaces the crontab lines of `nelson` and `quark`. The log is `/var/log/docker-prune.log`; the old `~/docker-prune.log` files are no longer written.
 - **Never add `-a` to the volume prune:** it includes named volumes. `renovate_cache` counts as unused whenever Renovate's run-once container has been removed, so seeing it in the log's list on nelson-nuc is normal.
 - **Checked through cron on all three hosts** with planted volumes: the unnamed ones went, the named one stayed, and the running containers were unchanged.
+
+## Old Paperless copies on the NAS deleted (2026-12-26)
+
+- **Deleted:** the one-off media copy from earlier today (identical to live, and in the nightly backup) and the December 2024 folder's search index, model, logs, processed versions and thumbnails.
+- **Kept:** the 2024 original files, copy verified by checksum. A few aren't in live Paperless, and many others are there only as the processed (OCR'd) version. Location and details: BookStack backlog, *Done*.
+- **Document numbers shifted when the library was rebuilt** (probably 2026-01-24, the date of the live files): the same number can be a different document. Compare by checksum, not by file name.
