@@ -1064,3 +1064,10 @@ Version 1.90.1 had been failing to start since 2026-10-02, and nothing depended 
 - **Proxmox 8 has been out of support since August 2026,** so this only catches it up. Next is Proxmox 9 or moving quark-vm onto the hardware (BookStack backlog).
 
 The Komodo 2.3.3 rollback backups were deleted from all three hosts the same evening.
+
+## CrashPlan's identity and settings added to the nightly secrets backup (2026-12-26)
+
+- **Why:** they were in no backup. Without them, a rebuilt quark-vm could register as a new CrashPlan device and upload everything again.
+- **What** (homelab-ansible `165f91d`): `conf` (without `tmp`), `var/.identity` and `machine-id` from `/docker/appdata/crashplan-pro`, under 1 MB. The 1.7 GB cache is left out. It's in the encrypted secrets backup, not `db-backup`, because it holds identity keys.
+- **The script now tries up to 3 times:** `tar` fails if a file changes while it's being read, and CrashPlan keeps running during the backup. Tested with simulated failures; three in a row still alert.
+- **Checked:** a real run on quark-vm finished without errors, 15 paths. Not tested: restoring CrashPlan from it.
