@@ -1028,3 +1028,11 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **A backup to the NAS froze quark-vm** for up to a minute and a half at a time and was stopped after 4 minutes: Proxmox holds up the VM's writes while the NAS stalls. Likely cause: ZFS deduplication on `Default-pool/dataset`, with a table of 32 million entries. Don't retry without Proxmox's fleecing option or a dataset without deduplication.
 - **No whole-machine image is kept** (user's decision; quark-vm will move onto the hardware eventually). The nightly backups cover its data: the Paperless dump restored with matching counts. The Komodo agent's compose file and keys were added to its secrets backup (homelab-ansible `bcb63c2`). CrashPlan's settings aren't backed up.
 - **quark-vm and kirks-bar are pinned to kernel 7.0.0-34** in `/etc/default/grub`, because of the `gosu` hang (see the entry above). quark-vm would have booted 7.0.0-48 next.
+
+## Unused volumes on quark-vm deleted, weekly prune now covers volumes (2026-12-26)
+
+- **50 volumes that no container used, about 10 GB,** each looked into first (databases opened as in-memory copies). 35 were empty. The rest were abandoned trials: Monica (no users or contacts), a Nextcloud 30 from December 2024 (stock sample files, one contact card), GitLab (no projects or issues), plus old Paperless search indexes, one Paperless document that is also in the live library, and a Paperless database copy from 2026-12-19. The 8 containers were unchanged.
+- **Why they piled up:** the Sunday `docker system prune -f` from 2026-08-29 never touches volumes, and kirks-bar had no cleanup job at all.
+- **Fix:** homelab-ansible `docker-prune.yml` (`46037cb`) on all three hosts, still Sundays 03:15, adds `docker volume prune -f`, which removes only unnamed volumes. It replaces the crontab lines of `nelson` and `quark`. The log is `/var/log/docker-prune.log`; the old `~/docker-prune.log` files are no longer written.
+- **Never add `-a` to the volume prune:** it includes named volumes. `renovate_cache` counts as unused whenever Renovate's run-once container has been removed, so seeing it in the log's list on nelson-nuc is normal.
+- **Checked through cron on all three hosts** with planted volumes: the unnamed ones went, the named one stayed, and the running containers were unchanged.
