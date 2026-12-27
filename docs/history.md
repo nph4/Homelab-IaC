@@ -1081,5 +1081,5 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Gap:** only Nextcloud's database was backed up. Its files are in a Docker volume on nelson-nuc's own disk, which CrashPlan can't see (the same gap as Paperless).
 - **Fix (#72):** `homelab.backup.files` on the `nextcloud` service, for `data/nelson` and `data/admin`: about 535 MB a night, 14 kept. **A new Nextcloud user has to be added to the label.** All of `data/` isn't an option: `nextcloud.log` changes while it's read, which fails the backup.
 - **Checked:** a run on nelson-nuc finished with 22 ok, and both archives from the NAS restored to the same 326 files as live, by checksum.
-- **Not in any backup:** Nextcloud's `config.php`, which a full restore needs.
+- **Nextcloud's `config.php`,** which a full restore needs, was in no backup either. It holds secrets, so it's now in nelson-nuc's encrypted secrets backup (homelab-ansible `fd4798a`).
 - **Then deleted,** about 5.9 GB: the pre-upgrade backups of Nextcloud (before 33 and 34), Wallos (before 5.13.1 and v6), Calibre-Web, Reactive Resume, Audiobookshelf, Paperless and Immich, and the dumps in the NAS's two `manual` folders. Older entries here still name them. Kept: Nextcloud before 35, the Mail removal dump, and Wallos before 6.2.1.
