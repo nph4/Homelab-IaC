@@ -1071,3 +1071,7 @@ The Komodo 2.3.3 rollback backups were deleted from all three hosts the same eve
 - **What** (homelab-ansible `165f91d`): `conf` (without `tmp`), `var/.identity` and `machine-id` from `/docker/appdata/crashplan-pro`, under 1 MB. The 1.7 GB cache is left out. It's in the encrypted secrets backup, not `db-backup`, because it holds identity keys.
 - **The script now tries up to 3 times:** `tar` fails if a file changes while it's being read, and CrashPlan keeps running during the backup. Tested with simulated failures; three in a row still alert.
 - **Checked:** a real run on quark-vm finished without errors, 15 paths. Not tested: restoring CrashPlan from it.
+
+## quark-vm's secrets backup back to a normal size (2026-12-26)
+
+It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/home/quark/containers/paperless`, which since the v3 upgrade also holds the pre-upgrade backup in `backups/`. Now it takes only `socialaccount_providers.json` (homelab-ansible `3d71a6d`). The large archives on the NAS expire within 30 days. **Don't list a whole folder in `secrets_backup_paths` if other things get saved there.**
