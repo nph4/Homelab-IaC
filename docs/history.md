@@ -1051,3 +1051,7 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **A backup job with its own `mailto` bypasses this** and uses the old direct route. The disabled quark-vm job had one; it now has `notification-mode notification-system`.
 - **Checked:** the target's test email arrived. A mail to root on quarks was logged as `notified via target cloudflare`.
 - **Undo:** point `default-matcher` back at `mail-to-root` and delete the target. The token is in `/etc/pve/priv/notifications.cfg` on quarks.
+
+## Tailscale removed from quarks (2026-12-26)
+
+Version 1.90.1 had been failing to start since 2026-10-02, and nothing depended on it: quark-vm, the only VM, runs its own. Purged with its state, apt source and leftover routing rules, no restarts. **quarks is now reachable only from the LAN** or through nelson-nuc's subnet route.
