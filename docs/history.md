@@ -1042,3 +1042,12 @@ Fixes the SMTP problem in today's Wallos 6.2.1 entry. Its email settings were st
 - **Deleted:** the one-off media copy from earlier today (identical to live, and in the nightly backup) and the December 2024 folder's search index, model, logs, processed versions and thumbnails.
 - **Kept:** the 2024 original files, copy verified by checksum. A few aren't in live Paperless, and many others are there only as the processed (OCR'd) version. Location and details: BookStack backlog, *Done*.
 - **Document numbers shifted when the library was rebuilt** (probably 2026-01-24, the date of the live files): the same number can be a different document. Compare by checksum, not by file name.
+
+## Proxmox alerts through Cloudflare (2026-12-26)
+
+- **Cause:** quarks sent mail straight to the recipients' mail servers on port 25, and every connection timed out, so no alert arrived.
+- **Fix:** a Proxmox SMTP notification target, `cloudflare` (`smtp.mx.cloudflare.net:465`, TLS, username `api_token`, sender `proxmox@notify.nelsonhickman.com`, recipient `root@pam`'s address), with the shared token. `default-matcher` now routes everything to it. No packages or restarts; Postfix is unchanged.
+- **Disk, ZFS and cron mail is covered too:** it goes to local root, and `proxmox-mail-forward` hands it to the same target.
+- **A backup job with its own `mailto` bypasses this** and uses the old direct route. The disabled quark-vm job had one; it now has `notification-mode notification-system`.
+- **Checked:** the target's test email arrived. A mail to root on quarks was logged as `notified via target cloudflare`.
+- **Undo:** point `default-matcher` back at `mail-to-root` and delete the target. The token is in `/etc/pve/priv/notifications.cfg` on quarks.
