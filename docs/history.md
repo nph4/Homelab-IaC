@@ -1089,5 +1089,5 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **#73,** merged 08:16, deployed 08:20 Pacific. Same image user (root) and the same migration files as 6.1.3; no compose or Authelia change.
 - **Before merging:** `pg_dump -Fc` and a tarball of `app_data` in `/home/nelson/containers/reactive-resume/backups/pre-v6.1.4-20261228-0814*`. Restored into throwaway containers: row counts matched live in all 54 tables, and 6.1.4 started cleanly on the copy and sent sign-ins to Authelia with the registered callback.
 - **After:** healthy, 0 restarts, still 1 user and 2 resumes, `/api/health` through Traefik reports 6.1.4.
-- **Watch:** 6.1.4 moves PDF rendering into a separate worker; PDF export wasn't tested before the merge.
+- **PDF export** (6.1.4 moves rendering into a separate worker) was checked by the user after the deploy: works. The pre-upgrade backup was then deleted.
 - **Rollback:** pin `v6.1.3`; no migrations changed, so the database shouldn't need restoring.
