@@ -1083,3 +1083,11 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Checked:** a run on nelson-nuc finished with 22 ok, and both archives from the NAS restored to the same 326 files as live, by checksum.
 - **Nextcloud's `config.php`,** which a full restore needs, was in no backup either. It holds secrets, so it's now in nelson-nuc's encrypted secrets backup (homelab-ansible `fd4798a`).
 - **Then deleted,** about 5.9 GB: the pre-upgrade backups of Nextcloud (before 33 and 34), Wallos (before 5.13.1 and v6), Calibre-Web, Reactive Resume, Audiobookshelf, Paperless and Immich, and the dumps in the NAS's two `manual` folders. Older entries here still name them. Kept: Nextcloud before 35, the Mail removal dump, and Wallos before 6.2.1.
+
+## Reactive Resume 6.1.3 → 6.1.4 (2026-12-28)
+
+- **#73,** merged 08:16, deployed 08:20 Pacific. Same image user (root) and the same migration files as 6.1.3; no compose or Authelia change.
+- **Before merging:** `pg_dump -Fc` and a tarball of `app_data` in `/home/nelson/containers/reactive-resume/backups/pre-v6.1.4-20261228-0814*`. Restored into throwaway containers: row counts matched live in all 54 tables, and 6.1.4 started cleanly on the copy and sent sign-ins to Authelia with the registered callback.
+- **After:** healthy, 0 restarts, still 1 user and 2 resumes, `/api/health` through Traefik reports 6.1.4.
+- **Watch:** 6.1.4 moves PDF rendering into a separate worker; PDF export wasn't tested before the merge.
+- **Rollback:** pin `v6.1.3`; no migrations changed, so the database shouldn't need restoring.
