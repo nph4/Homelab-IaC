@@ -228,13 +228,6 @@ sections:
     target: newtab
     statusCheck: true
     id: 2_1568_truenascore
-  - title: Quarks
-    description: Proxmox server
-    icon: hl-proxmox
-    url: https://proxmox.local.nelsonhickman.com/
-    target: newtab
-    statusCheck: true
-    id: 3_1568_quarks
   - title: JetKVM
     description: KVM over IP
     icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/jetkvm.svg
