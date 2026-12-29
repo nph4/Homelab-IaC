@@ -7,7 +7,7 @@ Infrastructure-as-Code for my homelab. Every service runs as a Docker Compose st
 ```
 stacks/
   nelson-nuc/   # Intel NUC, primary host — most services live here
-  quark-vm/     # Proxmox VM (192.168.88.42, Tailscale IP 100.76.105.3) — paperless, crashplan, pihole, dozzle-agent
+  quark-vm/     # HP EliteDesk 800 G3 DM (192.168.88.42, Tailscale IP 100.76.105.3); was a Proxmox VM until 2026-12-28, the name stayed — paperless, crashplan, pihole, dozzle-agent
   kirks-bar/    # OptiPlex 7040 + Quadro P1000 (192.168.88.23, Tailscale IP 100.110.243.115), GPU host — jellyfin, immich, dozzle-agent
 komodo/
   actions/      # source of Komodo Actions (Komodo keeps its own copy; push changes with UpdateAction)

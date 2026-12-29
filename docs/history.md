@@ -1091,3 +1091,13 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **After:** healthy, 0 restarts, still 1 user and 2 resumes, `/api/health` through Traefik reports 6.1.4.
 - **PDF export** (6.1.4 moves rendering into a separate worker) was checked by the user after the deploy: works. The pre-upgrade backup was then deleted.
 - **Rollback:** pin `v6.1.3`; no migrations changed, so the database shouldn't need restoring.
+
+## quark-vm moved from a Proxmox VM onto the hardware (2026-12-28)
+
+- **What:** quark-vm was the only VM on quarks (HP EliteDesk 800 G3 DM), and Proxmox 8 is out of support. It now runs Ubuntu 26.04 directly on that machine, on the 1 TB SATA SSD. Same name, address, SSH host keys, Tailscale identity and Komodo agent keys, so Komodo, Ansible, DNS and the backups needed no changes. `quarks` (192.168.88.10) no longer exists.
+- **How:** a fresh UEFI install, not a clone (the VM booted in BIOS mode). Data came over as one tar through the `ansible` container and matched the copy afterwards. Host setup is homelab-ansible's playbooks. Full plan and what went differently: BookStack *Projects → Move quark-vm onto the hardware*.
+- **No kernel pin on quark-vm any more:** Docker Engine 29.10.1 fixed the AppArmor profile behind the `gosu` hang. The test passed 5 out of 5 on 7.0.0-56 with Docker 29.10.2. nelson-nuc and kirks-bar are still on 29.8.1, so they keep their pins.
+- **Docker comes from Docker's own packages now** (`docker-ce`), not Ubuntu's `docker.io`.
+- **Disk alerts:** Proxmox used to email about failing disks. `smartd` does that now on nelson-nuc, quark-vm and kirks-bar (homelab-ansible `smart-alerts.yml`).
+- **Checked the next morning:** CrashPlan's 03:00 scan found 580,183 files (580,166 the night before) and sent 473 MB, so it didn't start over. `db-backup` and `secrets-backup` ran from cron without errors. The temporary copies of the data were then deleted.
+- **Way back until about 2027-01-28:** the NVMe with Proxmox and the old VM, out of the machine. **Never run it while the new install is online:** both have the same address and identities. Wipe it after that date; it holds secrets.
