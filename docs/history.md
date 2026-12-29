@@ -1096,9 +1096,17 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 
 - **What:** quark-vm was the only VM on quarks (HP EliteDesk 800 G3 DM), and Proxmox 8 is out of support. It now runs Ubuntu 26.04 directly on that machine, on the 1 TB SATA SSD. Same name, address, SSH host keys, Tailscale identity and Komodo agent keys, so Komodo, Ansible, DNS and the backups needed no changes. `quarks` (192.168.88.10) no longer exists.
 - **How:** a fresh UEFI install, not a clone (the VM booted in BIOS mode). Data came over as one tar through the `ansible` container and matched the copy afterwards. Host setup is homelab-ansible's playbooks. Full plan and what went differently: BookStack *Projects → Move quark-vm onto the hardware*.
-- **No kernel pin on quark-vm any more:** Docker Engine 29.10.1 fixed the AppArmor profile behind the `gosu` hang. The test passed 5 out of 5 on 7.0.0-56 with Docker 29.10.2. nelson-nuc and kirks-bar are still on 29.8.1, so they keep their pins.
+- **No kernel pin on quark-vm any more:** Docker Engine 29.10.1 fixed the AppArmor profile behind the `gosu` hang. The test passed 5 out of 5 on 7.0.0-56 with Docker 29.10.2. nelson-nuc and kirks-bar were still on 29.8.1 and kept their pins (kirks-bar's went the next day, see below).
 - **Docker comes from Docker's own packages now** (`docker-ce`), not Ubuntu's `docker.io`.
 - **Disk alerts:** Proxmox used to email about failing disks. `smartd` does that now on nelson-nuc, quark-vm and kirks-bar (homelab-ansible `smart-alerts.yml`).
 - **Checked the next morning:** CrashPlan's 03:00 scan found 580,183 files (580,166 the night before) and sent 473 MB, so it didn't start over. `db-backup` and `secrets-backup` ran from cron without errors. The temporary copies of the data were then deleted.
 - **Proxmox removed from everything that pointed at it (2026-12-29, #76):** Traefik route, Authelia client and its two secret files, Dashy tile, and Pi-hole's `quarks.lan` and `proxmox.local.nelsonhickman.com`. All 30 other sites answered the same before and after.
 - **Way back until about 2027-01-28:** the NVMe with Proxmox and the old VM, out of the machine. **Never run it while the new install is online:** both have the same address and identities. Wipe it after that date; it holds secrets.
+
+## kirks-bar: Docker 29.10.2, kernel pin removed, rebooted (2026-12-29)
+
+- **What:** homelab-ansible `updates.yml` installed 86 packages (Docker 29.8.1 → 29.10.2, containerd 2.4.3, kernel 7.0.0-56, NVIDIA 580.178.04 → 580.196.11, systemd, Tailscale) and rebooted. It had been up 83 days. Fresh database backup beforehand.
+- **The kernel pin had to go before the update, not after:** `updates.yml` reboots by itself, and the new NVIDIA driver's module is only built for the new kernel. On the pinned 7.0.0-34 the driver and module versions wouldn't have matched.
+- **Checked:** `gosu` test 5 out of 5 on 7.0.0-56; the same 7 images up with 0 restarts; graphics card visible in Jellyfin and both Immich containers, and a test encode with NVENC in Jellyfin worked; 14,937 Immich assets before and after; NAS mounted.
+- **Way back:** the old kernel is still installed, but it also needs the old driver packages. Versions before the update: `/root/packages-20261229-pre-docker29.10.txt`; old GRUB file: `/root/grub.bak-20261229-pre-unpin`.
+- nelson-nuc is now the only host with a kernel pin (7.0.0-38).
