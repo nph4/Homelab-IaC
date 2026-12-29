@@ -1109,7 +1109,7 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **The kernel pin had to go before the update, not after:** `updates.yml` reboots by itself, and the new NVIDIA driver's module is only built for the new kernel. On the pinned 7.0.0-34 the driver and module versions wouldn't have matched.
 - **Checked:** `gosu` test 5 out of 5 on 7.0.0-56; the same 7 images up with 0 restarts; graphics card visible in Jellyfin and both Immich containers, and a test encode with NVENC in Jellyfin worked; 14,937 Immich assets before and after; NAS mounted.
 - **Way back:** the old kernel is still installed, but it also needs the old driver packages. Versions before the update: `/root/packages-20261229-pre-docker29.10.txt`; old GRUB file: `/root/grub.bak-20261229-pre-unpin`.
-- nelson-nuc is now the only host with a kernel pin (7.0.0-38).
+- nelson-nuc then was the only host with a kernel pin, until later that day (see below).
 
 ## Report Deploys false ❌ on Traefik's hand-synced config (2026-12-29)
 
@@ -1126,3 +1126,12 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Fix:** `sqlite3 -readonly` in `db-backup` (homelab-ansible #2, `046f1bc`), installed on all three hosts. A run on nelson-nuc at 10:59: 22 of 22 ok, all 11 SQLite copies pass `quick_check`. No other container held a deleted `-wal` or `-shm` (distroless ones without a shell weren't checked). The real proof is the 00:30 run after Home Assistant's next own backup (BookStack backlog, 2026-12-31).
 - **To check a running app:** `docker exec <container> sh -c 'ls -l /proc/[0-9]*/fd | grep deleted'`.
 - **#74 Home Assistant 2026.12.3 → 2026.12.4:** 18 integrations, 8 Zigbee devices and the database schema unchanged, no warnings or errors.
+
+## nelson-nuc: Docker 29.10.2, last kernel pin removed (2026-12-29)
+
+- **Why Docker was stuck on 29.8.1:** the 26.04 upgrade had switched off Docker's package source (`docker.list.disabled`, still for 24.04). `/etc/apt/sources.list.d/docker.sources` now points at the 26.04 one. **After a release upgrade, check every third-party source, not only Tailscale's.**
+- **Two steps:** Docker first (13:08–13:10, on 7.0.0-38), then `GRUB_DEFAULT=0` and a reboot into 7.0.0-56 (13:10–13:13), so a problem could be traced to one of them.
+- **Updating Docker on this host through Ansible:** the control container runs here and stops halfway. It was started with `systemd-run` as a job on the host, which carried on without it.
+- **Checked:** `gosu` test 5 out of 5; the same 35 images up; all 30 sites and the public ones from outside answer as before; Komodo, NAS and tunnel fine. Authelia restarted once at each start because LLDAP wasn't ready yet; that's harmless.
+- **Way back:** 7.0.0-38 is still installed. `/root/grub.bak-20261229-pre-unpin`, `/root/packages-20261229-pre-docker29.10.txt`.
+- **No host has a kernel pin any more,** so kernel security fixes come in again.
