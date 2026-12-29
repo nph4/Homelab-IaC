@@ -1100,4 +1100,5 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Docker comes from Docker's own packages now** (`docker-ce`), not Ubuntu's `docker.io`.
 - **Disk alerts:** Proxmox used to email about failing disks. `smartd` does that now on nelson-nuc, quark-vm and kirks-bar (homelab-ansible `smart-alerts.yml`).
 - **Checked the next morning:** CrashPlan's 03:00 scan found 580,183 files (580,166 the night before) and sent 473 MB, so it didn't start over. `db-backup` and `secrets-backup` ran from cron without errors. The temporary copies of the data were then deleted.
+- **Proxmox removed from everything that pointed at it (2026-12-29, #76):** Traefik route, Authelia client and its two secret files, Dashy tile, and Pi-hole's `quarks.lan` and `proxmox.local.nelsonhickman.com`. All 30 other sites answered the same before and after.
 - **Way back until about 2027-01-28:** the NVMe with Proxmox and the old VM, out of the machine. **Never run it while the new install is online:** both have the same address and identities. Wipe it after that date; it holds secrets.
