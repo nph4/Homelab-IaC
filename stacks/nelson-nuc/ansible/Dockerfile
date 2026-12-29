@@ -10,4 +10,8 @@ RUN apt-get update \
 # The full `ansible` package, not bare ansible-core: the playbooks need ansible.posix and community.docker
 RUN pip install --no-cache-dir ansible==15.1.0
 
+# SSH library for network_cli connections (homelab-ansible's router-update.yml). A pre-release because
+# 1.4.0 has no Python 3.15 wheel, and building it needs a compiler and libssh; move to 1.5.0 once it's out.
+RUN pip install --no-cache-dir ansible-pylibssh==1.5.0a3
+
 WORKDIR /ansible
