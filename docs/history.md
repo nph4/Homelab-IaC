@@ -1110,3 +1110,10 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Checked:** `gosu` test 5 out of 5 on 7.0.0-56; the same 7 images up with 0 restarts; graphics card visible in Jellyfin and both Immich containers, and a test encode with NVENC in Jellyfin worked; 14,937 Immich assets before and after; NAS mounted.
 - **Way back:** the old kernel is still installed, but it also needs the old driver packages. Versions before the update: `/root/packages-20261229-pre-docker29.10.txt`; old GRUB file: `/root/grub.bak-20261229-pre-unpin`.
 - nelson-nuc is now the only host with a kernel pin (7.0.0-38).
+
+## Report Deploys false ❌ on Traefik's hand-synced config (2026-12-29)
+
+- **Symptom:** after PR #76, Report Deploys posted ❌ "traefik: not deployed 30 min after the merge", although Traefik was fine.
+- **Cause:** #76 changed only `config.yml` in the traefik stack. That file is synced to nelson-nuc by hand and Komodo doesn't redeploy for it, but the Action expected a deploy for any changed file under a stack's `run_directory`.
+- **Fix:** `komodo/actions/report-deploys.ts` expects a deploy only when a compose file or a `config_files` entry that isn't `requires: None` changed. Otherwise it still checks the services and adds a "sync it by hand" note. `build:` stacks (`run_build`) keep expecting a deploy for every file, so a build file missing from `config_files` is still reported.
+- **Tested** with Komodo mocked (the API key had expired), in a throwaway Deno container against the real #76 and #71. **It takes effect only once pushed to Komodo with `UpdateAction`.**

@@ -6,7 +6,9 @@
 // into main in the last 24 h that has no report yet:
 //   1. maps its changed files to Komodo stacks by each stack's run_directory (PRs that touch no
 //      stack are skipped);
-//   2. waits until each stack is deployed at the merge commit or later, and 3 min have passed;
+//   2. waits until each stack is deployed at the merge commit or later, and 3 min have passed. If
+//      the PR changed only files Komodo doesn't deploy for (Traefik's config.yml, synced to the
+//      host by hand), no deploy is expected: it checks the services and adds a note;
 //   3. checks every service: running the compose image (and the tag the PR set), healthy where it
 //      has a healthcheck, 0 restarts. A one-shot container (restart "no") that exited 0 is fine;
 //   4. comments once on the PR (GitHub App homelab-deploy-report). A failure, or a stack still not
@@ -117,6 +119,16 @@ async function discord(content: string) {
 
 // ---------- Checks ----------
 
+// Repo paths whose change makes "Deploy Changed Stacks" act: the compose files, and config_files
+// with a `requires` other than None (the default, which Komodo ignores).
+function deployPaths(stack: Types.Stack, dir: string): Set<string> {
+  const compose = stack.config?.file_paths?.length ? stack.config.file_paths : ["compose.yaml"];
+  const config = (stack.config?.config_files ?? [])
+    .filter((f: any) => f.requires && f.requires !== "None")
+    .map((f: any) => f.path);
+  return new Set([...compose, ...config].map((p: string) => dir + p.replace(/^\.\//, "")));
+}
+
 type Line = { stack: string; service: string; ok: boolean; text: string };
 type StackResult = { state: "wait" | "done"; lines: Line[]; deployed?: string; note?: string };
 
@@ -138,7 +150,7 @@ function sameImage(a: string, b: string): boolean {
 }
 
 async function checkStack(stack: Types.Stack, mergeSha: string, mergedAt: number, expected: string[],
-                          servers: Map<string, string>): Promise<StackResult> {
+                          expectDeploy: boolean, servers: Map<string, string>): Promise<StackResult> {
   const deployed = stack.info?.deployed_hash ?? "";
   const timedOut = Date.now() - mergedAt > DEPLOY_TIMEOUT_MS;
 
@@ -152,7 +164,7 @@ async function checkStack(stack: Types.Stack, mergeSha: string, mergedAt: number
       } catch { relation = "unknown"; }
     }
   }
-  if (relation !== "identical" && relation !== "ahead") {
+  if (expectDeploy && relation !== "identical" && relation !== "ahead") {
     if (!timedOut) return { state: "wait", lines: [] };
     return {
       state: "done", deployed,
@@ -235,11 +247,15 @@ let failures = 0;
 for (const pr of prs) {
   if (!pr.merged_at) { console.log(`#${pr.number}: not merged, skipped`); continue; }
   const files: any[] = await gh(`/repos/${REPO}/pulls/${pr.number}/files?per_page=100`);
-  const touched = new Map<string, { stack: Types.Stack; expected: string[] }>();
+  const touched = new Map<string, { stack: Types.Stack; expected: string[]; expectDeploy: boolean; byHand: string[] }>();
   for (const f of files) {
     const m = byDir.find((d) => f.filename.startsWith(d.dir));
     if (!m) continue;
-    const entry = touched.get(m.stack.name) ?? { stack: m.stack, expected: [] };
+    const entry = touched.get(m.stack.name) ?? { stack: m.stack, expected: [], expectDeploy: false, byHand: [] };
+    // In a `build:` stack an unlisted file is a mistake in config_files, not a hand-synced file:
+    // keep expecting a deploy, so it's reported instead of silently never going live.
+    if (m.stack.config?.run_build || deployPaths(m.stack, m.dir).has(f.filename)) entry.expectDeploy = true;
+    else entry.byHand.push(f.filename);
     if (/(^|\/)(docker-)?compose\.ya?ml$/.test(f.filename) && f.patch) {
       for (const line of f.patch.split("\n")) {
         const im = line.match(/^\+\s*image:\s*["']?([^\s"'#]+)/);
@@ -258,10 +274,15 @@ for (const pr of prs) {
   const mergedAt = Date.parse(pr.merged_at);
   const results: StackResult[] = [];
   let waiting = false;
-  for (const { stack, expected } of touched.values()) {
-    const r = await checkStack(stack, pr.merge_commit_sha, mergedAt, expected, servers);
+  const byHandNotes: string[] = [];
+  for (const { stack, expected, expectDeploy, byHand } of touched.values()) {
+    const r = await checkStack(stack, pr.merge_commit_sha, mergedAt, expected, expectDeploy, servers);
     if (r.state === "wait") { waiting = true; break; }
-    results.push(r);
+    if (byHand.length) {
+      byHandNotes.push(`\nNote: Komodo doesn't deploy ${byHand.map((f) => `\`${f}\``).join(", ")}` +
+        `${expectDeploy ? "" : `, so no redeploy of ${stack.name} was expected`}. If the host uses it, sync it by hand; this report doesn't check that.`);
+    }
+    results.push(expectDeploy ? r : { ...r, deployed: undefined });
   }
   if (waiting) { console.log(`#${pr.number}: waiting (deploy or settle time)`); continue; }
 
@@ -278,6 +299,7 @@ for (const pr of prs) {
     "|---|---|---|",
     ...lines.map((l) => `| ${l.stack} | ${l.service} | ${l.ok ? "✅" : "❌"} ${l.text.replace(/\|/g, "\\|")} |`),
     ...results.filter((r) => r.note).map((r) => `\nNote: ${r.note}`),
+    ...byHandNotes,
     "",
     "<sub>Checked by the Komodo Action *Report Deploys*: deploy at or after the merge commit, image, state, health, restarts. Not migrations or app behaviour.</sub>",
   ].join("\n");
