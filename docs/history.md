@@ -1143,3 +1143,14 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Checked:** both generated wait commands, run by hand as root, return in about 0.02 s. **Not yet proven by a reboot:** look at `systemd-analyze blame` after the next one.
 - **Testing trap:** run as a normal user, `systemd-networkd-wait-online --dns` can't read the DNS state (`InteractiveAuthenticationRequired`) and times out even when all is well. Test it as root.
 - **Way back:** `/root/00-installer-config.yaml.bak-2026-12-29` on kirks-bar, then `netplan generate`.
+
+## Renovate batch: Dashy, BookStack; calibre-web ls416 rolled back (2026-12-30)
+
+Three PRs (#79–#81) merged, and #82 to undo the last one. Times Pacific.
+- **#79 Dashy 4.10.12 → 4.10.17** (live 09:10): display code only (translations, search, widgets we don't use). All 27 status tiles green before and after.
+- **#80 BookStack v26.12.1-ls307 → ls308** (09:15): same app files, newer `apk-tools` and `busybox`; nothing to migrate. Dump, restore-tested: `/mnt/nas/backups/db/nelson-nuc/manual/bookstack-pre-ls308-20261230-091106.sql.gz`.
+- **#81 calibre-web 0.6.28-ls415 → ls416** (09:20): same app files, but the `universal-calibre` mod was skipped at startup (`OFFLINE: ... not found in modcache`), so `ebook-convert` and `calibredb` were missing. The app itself worked, and the login page answered `200`.
+  - **Cause:** ls416's mod script (`/docker-mods`, 3.20261217) checks the registry without an `Accept` header, takes the error reply as "not on ghcr.io", and switches to a Docker Hub token that lscr.io won't accept: linuxserver/docker-mods#1183, open. A `ghcr.io/` or `docker.io/` prefix on `DOCKER_MODS` doesn't help, nor does a restart.
+  - **Missed before merging:** the throwaway test ran without `DOCKER_MODS`. **Test calibre-web images with the mod, and check `ebook-convert --version`,** not only the login page.
+  - **#82 rolled back to ls415** (live 09:41, Calibre 9.21.0 installed, 444 books, both databases ok). No database restore was needed. Cold backup from before ls416: `/home/nelson/containers/calibre-web/backup-pre-ls416-20261230-091637/` (nelson-nuc). Kobo sync not yet tested after the rollback.
+- **CI stopped getting runners after the morning's PR checks:** #82's run was still queued when it was merged (admin bypass), and none of the day's runs on main had completed, with Actions reported as operational. Cause unknown. Both CI scripts passed when run locally with the pinned Compose, from a temporary `DOCKER_CONFIG`. `Evaluating validate.if ... Result: true` in the job log only means the job may run, not that it passed.
