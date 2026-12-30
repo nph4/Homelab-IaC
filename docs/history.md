@@ -1135,3 +1135,11 @@ It had grown from 10 KB to 342 MB a night since 2026-12-20: it copied all of `/h
 - **Checked:** `gosu` test 5 out of 5; the same 35 images up; all 30 sites and the public ones from outside answer as before; Komodo, NAS and tunnel fine. Authelia restarted once at each start because LLDAP wasn't ready yet; that's harmless.
 - **Way back:** 7.0.0-38 is still installed. `/root/grub.bak-20261229-pre-unpin`, `/root/packages-20261229-pre-docker29.10.txt`.
 - **No host has a kernel pin any more,** so kernel security fixes come in again.
+
+## kirks-bar: 2-minute boot wait for an unplugged port (2026-12-29)
+
+- **Cause:** `/etc/netplan/00-installer-config.yaml` listed the unplugged onboard port `enp0s31f6` without `optional: true`, so `systemd-networkd-wait-online` waited 2 minutes for it and failed. Docker and the NAS mount start only after that. The port in use is `enp2s0`.
+- **Fix:** added `optional: true` to `enp0s31f6` and ran `netplan generate`. No `netplan apply` was needed, so the live network wasn't touched. The generated wait command now names only `enp2s0`.
+- **Checked:** both generated wait commands, run by hand as root, return in about 0.02 s. **Not yet proven by a reboot:** look at `systemd-analyze blame` after the next one.
+- **Testing trap:** run as a normal user, `systemd-networkd-wait-online --dns` can't read the DNS state (`InteractiveAuthenticationRequired`) and times out even when all is well. Test it as root.
+- **Way back:** `/root/00-installer-config.yaml.bak-2026-12-29` on kirks-bar, then `netplan generate`.
