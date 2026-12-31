@@ -184,11 +184,11 @@
       "prBodyNotes": ["**Jellyfin (family TV):** merge only in a household window, when nobody is watching."]
     },
     {
-      "description": "calibre-web: its registry holds stray v5.x-ls1 tags; the real ones never start with v. Kobo sync is the thing upgrades break, so every PR carries a reminder to test it (docs/history.md).",
+      "description": "calibre-web: its registry holds stray v5.x-ls1 tags; the real ones never start with v. ls416 is skipped: its mod script fails to install the Calibre add-on (linuxserver/docker-mods#1183). Kobo sync is the thing upgrades break, so every PR carries a reminder to test it (docs/history.md).",
       "matchPackageNames": ["lscr.io/linuxserver/calibre-web"],
-      "allowedVersions": "!/^v/",
+      "allowedVersions": "!/^v|-ls416$/",
       "prBodyNotes": [
-        "**calibre-web:** test Kobo sync before keeping this, and cold-back up `app.db` and `metadata.db` first (docs/history.md)."
+        "**calibre-web:** test the image with `DOCKER_MODS` set and check `ebook-convert --version` before merging (linuxserver/docker-mods#1183), test Kobo sync before keeping this, and cold-back up `app.db` and `metadata.db` first (docs/history.md)."
       ]
     }
   ]
