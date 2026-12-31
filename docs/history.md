@@ -1165,3 +1165,13 @@ The [US government statement of 2026-12-30](https://www.nist.gov/news-events/new
 - **JetKVM removed from the tailnet** by the user: it was the last device on the old Tailscale handshake. That handshake is chosen per connection, so it hadn't weakened the others.
 - **Way back:** `authorized_keys.bak-20261230-*` next to each `authorized_keys`; Ansible's old key is `retired-20261230-id_ed25519` in `/home/nelson/containers/ansible/ssh/`.
 - **Left** (BookStack backlog): SSH host keys, password logins, nelson-nuc's Bitbucket key, Traefik's fallback curves, Tailscale's identity keys.
+
+## SSH host keys moved to RSA (2026-12-31)
+
+Follow-up to the login keys (2026-12-30), for the same reason.
+- **nelson-nuc, quark-vm, kirks-bar, Pi-hole** (applied 2026-12-30): sshd offers only the existing RSA-3072 host key, through `/etc/ssh/sshd_config.d/20-rsa-host-key.conf` (homelab-ansible #5, `ssh-host-keys.yml`). The RSA keys went into every client's `known_hosts` first; a client with only the Ed25519 one refuses to connect.
+- **Router** (08:22): RSA-4096 `SHA256:D54zhih+k0mwH7wLXxntNC9hY3ZCbhOOHvWbCjEVo4c`, about 30 s to generate. RouterOS takes only 1024, 1536, 2048, 4096 or 8192, so 3072 was a syntax error. The new fingerprint was read inside the session that changed it, before the control container's `known_hosts` was updated.
+- **Checked:** logins from framework and Ansible on each host, nelson-desktop with RSA host keys only (before the switch), and `router-backup` by hand after the router's change. All of the night's scheduled backups had succeeded, including the first `router-backup` with Ansible's new key.
+- **Not changed:** Tailscale SSH on nelson-nuc still offers Ed25519 and ECDSA (it ignores sshd's config), and the NAS waits for Debian.
+- **Deleted:** Ansible's retired Ed25519 key, and the DSA host keys on nelson-nuc and quark-vm (OpenSSH 10 can't use them).
+- **Way back:** on a server, delete the drop-in and `sudo systemctl reload ssh`. On the router, `/ip ssh set host-key-type=ed25519` makes a new key, so the control container's `known_hosts` needs updating again.
