@@ -1175,3 +1175,15 @@ Follow-up to the login keys (2026-12-30), for the same reason.
 - **Not changed:** Tailscale SSH on nelson-nuc still offers Ed25519 and ECDSA (it ignores sshd's config), and the NAS waits for Debian.
 - **Deleted:** Ansible's retired Ed25519 key, and the DSA host keys on nelson-nuc and quark-vm (OpenSSH 10 can't use them).
 - **Way back:** on a server, delete the drop-in and `sudo systemctl reload ssh`. On the router, `/ip ssh set host-key-type=ed25519` makes a new key, so the control container's `known_hosts` needs updating again.
+
+## New main switch; nelson-nuc kernel crash on the way back up (2026-12-31)
+
+A UniFi Pro Max 16 PoE (`USPM16P`, `192.168.88.14`) replaced the HP ProCurve 2848, along with recabling and a UPS. The switch is adopted in UniFi.
+- **Adopting a UniFi device needs `set-inform`.** The container doesn't publish discovery (`10001/udp`), and the bare name `unifi` doesn't resolve on the LAN. SSH to the device, run `set-inform http://192.168.88.101:8080/inform`, then click Adopt.
+- **nelson-nuc: kernel crash at 13:03:28**, 20 s into the boot, on `7.0.0-56-generic`: `NULL pointer dereference` in `acct_collect`, from a `networkctl` process that was exiting. No other crash in the journal since October. Cause unknown.
+  - Afterwards a `bash` in the `bookstack` container spun at 100% in the kernel, and BookStack returned `502`.
+  - **Anything reading that process's `/proc/<pid>/cmdline` hung**, including `ps` and Komodo Periphery. Periphery stopped right after logging its public key, stayed `unhealthy`, and Komodo showed `10-forward` as `NotOk`. Restarting it didn't help. The sign to look for is a thread in state `D` with wchan `__access_remote_vm`; the process's open files show which PID it is reading.
+  - `sudo reboot` hung as well, so it took a forced power-off. The 13:36 boot was clean, and no database reported corruption.
+- **Home Assistant didn't start on that same boot** (13:03:24, just before the crash): `mknodat .../dev/ttyS14: no space left on device`, with 59 GB free. Docker doesn't retry a failed start. A plain `docker start` worked, and so did the next boot. Cause unknown.
+- **quark-vm booted without a network link** until its cable was reseated. Pi-hole couldn't bind `192.168.88.42:53` (`cannot assign requested address`) and stayed stopped, `nebula-sync` restarted in a loop, and `/mnt/nas` failed to mount. A reboot with the link up fixed all of it.
+- **Follow-ups** are on BookStack's backlog: port map, UPS details, and watching for another crash.
