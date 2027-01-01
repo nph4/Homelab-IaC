@@ -1187,3 +1187,10 @@ A UniFi Pro Max 16 PoE (`USPM16P`, `192.168.88.14`) replaced the HP ProCurve 284
 - **Home Assistant didn't start on that same boot** (13:03:24, just before the crash): `mknodat .../dev/ttyS14: no space left on device`, with 59 GB free. Docker doesn't retry a failed start. A plain `docker start` worked, and so did the next boot. Cause unknown.
 - **quark-vm booted without a network link** until its cable was reseated. Pi-hole couldn't bind `192.168.88.42:53` (`cannot assign requested address`) and stayed stopped, `nebula-sync` restarted in a loop, and `/mnt/nas` failed to mount. A reboot with the link up fixed all of it.
 - **Follow-ups** are on BookStack's backlog: port map, UPS details, and watching for another crash.
+
+## Renovate batch: Dashy, Wallos, Renovate (2027-01-01)
+
+Times Pacific.
+- **#87 Dashy 4.10.17 → 4.11.0** (live 10:15): only a version bump; the features in the 4.11.0 notes already shipped in the 4.10.x tags. All 27 status tiles green before and after.
+- **#88 Wallos 6.2.1 → 6.3.3** (live 10:30): security fixes, mainly that the web server could serve SQLite's journal (`db/wallos.db-journal`, GHSA-xm63-h555-wm8r); now `403`. Three migrations; one deletes every "stay logged in" token, so everyone signs in again once. Tested first next to 6.2.1 on copies of the data on an `internal:` network. 12 subscriptions and 12 logos before and after, and the user confirmed the Authelia login. Email not re-tested. Cold backup: `/home/nelson/containers/wallos/backups/pre-6.3.3-20270101-101622/` on nelson-nuc.
+- **#89 Renovate 45.35.2 → 45.61.0** (run 10:45 to 10:52, both repos `done`, opened #90): nothing in the 116 releases touches our setup. **A `RENOVATE_DRY_RUN=lookup` run through `homelab-renovate.sh` always ends in "run did not finish"** and exit 1, on both versions: a lookup run stops early and logs `"result": undefined`. To test the wrapper, use `full` on the small repo (`RENOVATE_REPOSITORIES=nph4/homelab-ansible`, under a minute), which logs `done`.
