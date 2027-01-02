@@ -1205,3 +1205,10 @@ Times Pacific.
 - **The 07:00 run hit a registry error at 07:01** (`external-host-error`); the automatic retry at 07:32 finished both repos.
 - **Komodo's `exited(1)` status on the `renovate` stack is not an exit code:** the container had exited 0, so the number looks like Compose's count of exited containers. Use the container's `State.ExitCode` (`InspectStackContainer`).
 - **Git over SSH fails on nelson-desktop when you are logged in to it over SSH:** GNOME unlocks the RSA key only in a desktop session, so GitHub answers `Permission denied (publickey)` although the key is registered. HTTPS with the `gh` login works.
+
+## Dozzle 11.6.7 → 11.7.1 (2027-01-02)
+
+#92, hub and all three agents, merged 12:04 and live 12:05 Pacific: mostly log-parsing, stats and interface fixes; most new features are for Dozzle Cloud, which isn't used here.
+- **Tested first** with throwaway hubs and agents on an `internal:` network: 11.6.7 and 11.7.1 work together in both directions (log streaming, forward-proxy login, private cert), and a hub with the built-in cert is refused. To test log streaming by script: `/api/containers/logs/stream?container=<host id>/<container id>&stdout=1&stderr=1&levels=info&levels=unknown` with a `Remote-User` header.
+- **Afterwards:** every agent logged `Updated notification config from main server` after its restart (so the hub had reconnected), the private cert is loaded on all four, and shell and actions are still off on the agents. The user opened logs from all three hosts.
+- **Dozzle 12 is next:** it's organized around apps instead of containers; upstream says there is nothing to migrate.
