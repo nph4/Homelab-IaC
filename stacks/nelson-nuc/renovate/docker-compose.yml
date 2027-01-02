@@ -2,7 +2,7 @@ services:
   renovate:
     build: .
     # The tag follows the Renovate version in the Dockerfile's FROM line
-    image: homelab-renovate:45.61.0
+    image: homelab-renovate:45.61.2
     # Built locally, never on a registry: without this, Komodo's `docker compose pull` fails on the image
     pull_policy: build
     container_name: renovate
